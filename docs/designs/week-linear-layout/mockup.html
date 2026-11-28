@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Linear week mockup</title>
+<style>
+:root{--bg:#242424;--panel:#1a1a1a;--line:#333;--line-soft:#2a2a2a;--text:rgba(255,255,255,.87);--muted:#999;--accent:#1f9e9e;--accent-text:#e7fbf8;--hour:44px;--gutter:52px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:'Poppins',system-ui,sans-serif;line-height:1.5;padding:16px 16px 48px;user-select:none}
+h1{text-align:center;font-size:2.4em;margin:56px 0 8px}
+.page{display:flex;flex-direction:column;align-items:center;gap:20px}
+.topbar{position:fixed;top:16px;left:16px;z-index:5;display:flex;align-items:center;gap:8px}
+.pill{display:inline-flex;border:1px solid #3a3a3a;border-radius:999px;background:var(--panel);padding:3px}
+.pill span{padding:7px 14px;border-radius:999px;font-size:.85rem;font-weight:500;color:var(--muted)}
+.pill span.on{background:var(--accent);color:var(--accent-text)}
+.ibtn{width:40px;height:40px;border-radius:10px;border:1px solid #3a3a3a;background:var(--panel);color:var(--muted);cursor:pointer;display:grid;place-items:center;font-size:1.1rem}
+.ibtn[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.ibtn.layout[aria-pressed=true]{background:var(--accent);color:var(--accent-text)}
+.ibtn svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round}
+.pomo{border:1px solid #3a3a3a;border-radius:12px;background:var(--panel);padding:8px 20px;font-size:1.4rem;font-variant-numeric:tabular-nums}
+.pomo small{color:var(--muted);font-size:.75rem;margin-left:10px}
+.fade{width:100%;display:flex;flex-direction:column;align-items:center;gap:20px;transition:opacity .16s}
+.scroller{width:100%;max-width:1280px;overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.grid{display:grid;grid-template-columns:var(--gutter) repeat(7,minmax(128px,1fr));min-width:980px}
+.head{background:#202426;border-bottom:1px solid var(--line);border-left:1px solid var(--line);padding:8px 8px 8px 10px;display:flex;align-items:baseline;gap:8px}
+.head.corner{border-left:0}
+.head .num{font-size:1.25rem;font-weight:600}
+.head .dow{color:var(--muted);font-size:.85rem}
+.head.weekend{background:#34373a}.head.weekend .dow{color:#b5b8bb}
+.head.today{background:#1b3a3a}.head.today .dow{color:var(--accent-text)}
+.clr{margin-left:auto;align-self:center;font:inherit;font-size:.68rem;color:var(--muted);background:none;border:1px solid #3a3a3a;border-radius:6px;padding:1px 8px;cursor:pointer}
+.clr:hover{color:var(--text);border-color:#666}
+.timecol .lbl{height:var(--hour);font-size:.7rem;color:var(--muted);text-align:right;padding:2px 6px 0 0;border-top:1px solid var(--line-soft)}
+.timecol .lbl:first-child{border-top:0}
+.day{position:relative;border-left:1px solid var(--line);cursor:crosshair;touch-action:none;
+ background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(var(--line-soft) 1px,transparent 1px);
+ background-size:100% var(--hour),100% calc(var(--hour)/2)}
+.day.weekend{background-color:rgba(255,255,255,.025)}
+.day.today{background-color:rgba(31,158,158,.05)}
+.block{position:absolute;left:3px;right:3px;border-radius:6px;padding:3px 7px;font-size:.75rem;font-weight:500;overflow:hidden;border:1px solid rgba(0,0,0,.2);cursor:pointer;line-height:1.25;transition:filter .1s}
+.block:hover{filter:brightness(1.07)}
+.block small{display:block;opacity:.75;font-weight:400;font-size:.65rem}
+.preview{position:absolute;left:3px;right:3px;border-radius:6px;background:rgba(31,158,158,.3);border:1px dashed var(--accent);pointer-events:none;font-size:.7rem;padding:2px 7px;color:var(--accent-text)}
+.now{position:absolute;left:0;right:0;height:2px;background:#ff5a5f;z-index:2;pointer-events:none}
+.now::before{content:"";position:absolute;left:-4px;top:-3px;width:8px;height:8px;border-radius:50%;background:#ff5a5f}
+.actions{display:flex;gap:12px}
+.actions button{font:inherit;font-size:.9rem;color:var(--muted);background:var(--panel);border:1px solid #3a3a3a;border-radius:8px;padding:.5em 1em;cursor:pointer}
+.todo{width:100%;max-width:640px;border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:14px 16px}
+.todo div.row{display:flex;gap:10px;padding:5px 0;color:var(--text);font-size:.9rem}
+.todo input{width:100%;margin-top:8px;background:#111;border:1px solid #3a3a3a;border-radius:8px;color:var(--text);padding:8px 10px;font:inherit}
+.tip{font-size:.75rem;color:#777}
+.circ{width:100%;max-width:700px;text-align:center;color:var(--muted);padding:90px 0;border:1px dashed var(--line);border-radius:12px}
+.dialsOnly{display:inline}
+body:not(.circular) .circ,body:not(.circular) .circOnly{display:none}
+body.circular .linOnly{display:none}
+.pop,.modal{position:fixed;z-index:20;background:#2b2b2b;border:1px solid #444;border-radius:10px;padding:10px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+.pop{display:flex;flex-direction:column;gap:8px;width:200px}
+.pop input{background:#111;border:1px solid #3a3a3a;border-radius:6px;color:var(--text);padding:6px 8px;font:inherit}
+.pop .r{display:flex;gap:6px;justify-content:flex-end}
+.pop button,.modal button{font:inherit;font-size:.8rem;color:var(--text);background:#3a3a3a;border:0;border-radius:6px;padding:4px 10px;cursor:pointer}
+.pop button.pri,.modal button.pri{background:var(--accent);color:var(--accent-text)}
+.pop button.del{margin-right:auto;color:#ff8a8a}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:19;display:none}
+.modal{top:35%;left:50%;transform:translateX(-50%);display:none;text-align:center;padding:18px 22px}
+.modal p{margin:0 0 12px}
+.modal .r{display:flex;gap:8px;justify-content:center}
+.note{max-width:640px;text-align:center;color:#777;font-size:.75rem}
+</style></head>
+<body>
+<div class="topbar">
+  <span class="pill"><span>Day</span><span class="on">Week</span></span>
+  <button class="ibtn" aria-pressed="true" title="Current time">🕐</button>
+  <button class="ibtn" title="Notes">📝</button>
+  <button class="ibtn layout" id="fmt" aria-pressed="true" title="Toggle linear (calendar) layout" aria-label="Toggle linear layout">
+    <svg viewBox="0 0 24 24"><path d="M5 4v16M12 4v16M19 4v16"/><path d="M3 9h4M10 9h4M17 9h4M3 15h4M10 15h4M17 15h4"/></svg>
+  </button>
+</div>
+
+<div class="page">
+  <h1>Day Planner</h1>
+  <div class="pomo">25:00 <small>▶ Start · Reset</small></div>
+
+  <div class="fade">
+    <div class="scroller linOnly"><div class="grid" id="grid"></div></div>
+    <div class="circ circOnly">(circular dials + weekday selector — today's Week view)</div>
+
+    <div class="actions">
+      <button class="circOnly">Download image</button>
+      <button>View all tasks</button>
+      <button class="circOnly">Clear</button>
+    </div>
+  </div>
+
+  <div class="todo">
+    <div class="row">☆ Buy groceries</div><div class="row">★ Call dentist</div>
+    <input placeholder="Keep going!" readonly>
+  </div>
+  <span class="tip">Tip: press ⌘+Shift+D to switch between day and week mode</span>
+  <p class="note">MOCKUP — drag in any column to create a block, click a block to edit/delete, "Clear" in a header clears that day. The layout icon (top-left, after notes) flips to the dials layout, where Download image and the toolbar Clear come back.</p>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<div class="modal" id="confirm"><p id="confirmMsg"></p><div class="r"><button id="cNo">Cancel</button><button class="pri" id="cYes">Clear</button></div></div>
+
+<script>
+const START=7,END=24,H=44;
+const days=[['Sun',8],['Mon',9],['Tue',10],['Wed',11],['Thu',12],['Fri',13],['Sat',14]];
+const FULL=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const todayIdx=3, nowHour=10.5;
+let id=0; const mk=(d,s,e,l,h)=>({id:++id,d,s,e,l,h});
+let blocks=[mk(0,9,11,'Brunch',40),mk(0,18,20,'Family call',200),mk(1,7,8,'Gym',0),mk(1,9,12,'Deep work',210),mk(1,13,14,'Lunch',40),mk(1,19,21,'Study',270),
+ mk(2,8,9,'Standup',150),mk(2,10,12,'Project',210),mk(2,17,18,'Groceries',90),mk(3,7,8,'Gym',0),mk(3,9,10,'Planning',180),mk(3,12,13,'Lunch',40),mk(3,15,17,'Design review',320),mk(3,20,22,'Reading',270),
+ mk(4,9,12,'Deep work',210),mk(4,18,23,'Game night',20),mk(5,7,9,'Run',0),mk(5,11,13,'Errands',90),mk(6,10,12,'Cleaning',150),mk(6,19,22,'Movie',320)];
+const fmt=h=>{const x=h%24,hh=x%12||12;return hh+(x<12?'am':'pm')};
+const grid=document.getElementById('grid');
+function render(){
+  let h='<div class="head corner"></div>'+days.map((d,i)=>`<div class="head${i==todayIdx?' today':(i==0||i==6?' weekend':'')}"><span class="num">${d[1]}</span><span class="dow">${d[0]}</span><button class="clr" data-clr="${i}" title="Clear ${FULL[i]}'s tasks">Clear</button></div>`).join('');
+  h+='<div class="timecol">'+Array.from({length:END-START},(_,i)=>`<div class="lbl">${fmt(START+i)}</div>`).join('')+'</div>';
+  days.forEach((d,i)=>{
+    h+=`<div class="day${i==todayIdx?' today':(i==0||i==6?' weekend':'')}" data-day="${i}" style="height:${(END-START)*H}px">`;
+    blocks.filter(b=>b.d==i).forEach(b=>{h+=`<div class="block" data-id="${b.id}" style="top:${(b.s-START)*H}px;height:${(b.e-b.s)*H-2}px;background:hsl(${b.h},70%,85%);color:hsl(${b.h},70%,30%)">${b.l}<small>${fmt(b.s)} – ${fmt(b.e)}</small></div>`});
+    if(i==todayIdx) h+=`<div class="now" style="top:${(nowHour-START)*H}px"></div>`;
+    h+='</div>';
+  });
+  grid.innerHTML=h;
+}
+render();
+
+// popup helpers
+let popEl=null;
+function closePop(){popEl&&popEl.remove();popEl=null}
+function openPop(x,y,{label='',onSave,onDel}){
+  closePop();
+  const p=document.createElement('div');p.className='pop';
+  p.style.left=Math.min(x,innerWidth-220)+'px';p.style.top=Math.min(y,innerHeight-130)+'px';
+  p.innerHTML=`<input placeholder="Label" value="${label}"><div class="r">${onDel?'<button class="del">Delete</button>':''}<button class="x">Cancel</button><button class="pri">Save</button></div>`;
+  document.body.appendChild(p);popEl=p;
+  const inp=p.querySelector('input');inp.focus();
+  const save=()=>{if(inp.value.trim()){onSave(inp.value.trim());closePop()}};
+  p.querySelector('.pri').onclick=save;p.querySelector('.x').onclick=closePop;
+  inp.onkeydown=e=>{if(e.key==='Enter')save();if(e.key==='Escape')closePop()};
+  if(onDel)p.querySelector('.del').onclick=()=>{onDel();closePop()};
+}
+
+// drag-to-create (snap to whole hours)
+let drag=null,prev=null;
+const hourAt=(col,y)=>Math.min(END,Math.max(START,START+Math.round((y-col.getBoundingClientRect().top)/H)));
+grid.addEventListener('pointerdown',e=>{
+  const blk=e.target.closest('.block');
+  if(blk){const b=blocks.find(x=>x.id==blk.dataset.id);
+    openPop(e.clientX,e.clientY,{label:b.l,onSave:l=>{b.l=l;render()},onDel:()=>{blocks=blocks.filter(x=>x!==b);render()}});return}
+  const col=e.target.closest('.day');if(!col)return;
+  closePop();
+  const hr=Math.min(END-1,Math.max(START,START+Math.floor((e.clientY-col.getBoundingClientRect().top)/H)));
+  drag={col,day:+col.dataset.day,a:hr,s:hr,e:hr+1};
+  prev=document.createElement('div');prev.className='preview';col.appendChild(prev);upd();
+  col.setPointerCapture(e.pointerId);
+});
+function upd(){const s=Math.min(drag.s,drag.e-1),e=Math.max(drag.e,drag.s+1);
+  prev.style.top=(s-START)*H+'px';prev.style.height=(e-s)*H-2+'px';prev.textContent=fmt(s)+' – '+fmt(e)}
+grid.addEventListener('pointermove',e=>{if(!drag)return;
+  const hr=hourAt(drag.col,e.clientY);
+  if(hr>drag.a){drag.s=drag.a;drag.e=hr}else if(hr<drag.a){drag.s=hr;drag.e=drag.a+1}else{drag.s=drag.a;drag.e=drag.a+1}
+  upd()});
+grid.addEventListener('pointerup',e=>{if(!drag)return;
+  const {day,s,e:en}=drag;prev.remove();drag=null;
+  openPop(e.clientX,e.clientY,{onSave:l=>{blocks.push(mk(day,s,en,l,Math.floor(Math.random()*360)));render()}});
+});
+
+// per-day clear with confirm
+const scrim=document.getElementById('scrim'),conf=document.getElementById('confirm');let clearDay=null;
+grid.addEventListener('click',e=>{const c=e.target.closest('[data-clr]');if(!c)return;
+  clearDay=+c.dataset.clr;document.getElementById('confirmMsg').textContent=`Clear ${FULL[clearDay]}'s tasks?`;
+  scrim.style.display='block';conf.style.display='block'});
+const closeConf=()=>{scrim.style.display=conf.style.display='none'};
+document.getElementById('cNo').onclick=closeConf;
+document.getElementById('cYes').onclick=()=>{blocks=blocks.filter(b=>b.d!==clearDay);render();closeConf()};
+
+// layout toggle
+const b=document.getElementById('fmt');
+b.onclick=()=>{const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);document.body.classList.toggle('circular',!on)};
+</script>
+</body></html>
