@@ -600,4 +600,185 @@ describe('DayPlanner', () => {
 
     vi.useRealTimers();
   });
+
+  describe('linear week layout', () => {
+    function setup(): void {
+      vi.useFakeTimers();
+      vi.setSystemTime(new Date(2026, 0, 5, 10, 0)); // Jan 5 2026 is a Monday
+    }
+
+    function toggleLayout(): void {
+      fireEvent.click(screen.getByRole('button', { name: 'Toggle linear week layout' }));
+    }
+
+    function dragInColumn(day: string, fromY: number, toY: number): void {
+      const col = screen.getByTestId(`day-column-${day}`);
+      col.getBoundingClientRect = () =>
+        ({ top: 0, left: 0, right: 100, bottom: 748, width: 100, height: 748, x: 0, y: 0, toJSON: () => ({}) }) as DOMRect;
+      const fire = (type: string, y: number): void => {
+        fireEvent(col, new MouseEvent(type, { bubbles: true, clientX: 40, clientY: y }));
+      };
+      fire('pointerdown', fromY);
+      fire('pointermove', toY);
+      fire('pointerup', toY);
+    }
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    test('the layout toggle is shown in Week mode but not in Day mode', () => {
+      render(<DayPlanner />);
+      expect(screen.getByRole('button', { name: 'Toggle linear week layout' })).toBeInTheDocument();
+
+      switchToDayMode();
+      expect(screen.queryByRole('button', { name: 'Toggle linear week layout' })).not.toBeInTheDocument();
+    });
+
+    test('page load shows the dials, not the linear grid', () => {
+      render(<DayPlanner />);
+      expect(screen.getByTestId('dials-row')).toBeInTheDocument();
+      expect(screen.queryByTestId('week-linear-grid')).not.toBeInTheDocument();
+    });
+
+    test('toggling the layout swaps the dials and weekday selector for the grid and hides Download image and Clear', () => {
+      setup();
+      render(<DayPlanner />);
+      toggleLayout();
+
+      expect(screen.getByTestId('week-linear-grid')).toBeInTheDocument();
+      expect(screen.queryByTestId('dials-row')).not.toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: /^Mon/ })).not.toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: 'Download image' })).not.toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: 'Clear' })).not.toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'View all tasks' })).toBeInTheDocument();
+      expect(screen.getByPlaceholderText('Keep going!')).toBeInTheDocument();
+
+      toggleLayout();
+      expect(screen.getByTestId('dials-row')).toBeInTheDocument();
+      expect(screen.queryByTestId('week-linear-grid')).not.toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Download image' })).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Clear' })).toBeInTheDocument();
+    });
+
+    test("a segment saved for a weekday appears in that weekday's column", () => {
+      setup();
+      localStorage.setItem(
+        'circular-clock-mvp:week:tuesday',
+        JSON.stringify([{ id: 't1', startHour: 8, endHour: 9, label: 'Standup', fill: '', textColor: '' }])
+      );
+      render(<DayPlanner />);
+      toggleLayout();
+
+      expect(
+        within(screen.getByTestId('day-column-tuesday')).getByRole('button', { name: 'Standup' })
+      ).toBeInTheDocument();
+      expect(
+        within(screen.getByTestId('day-column-monday')).queryByRole('button', { name: 'Standup' })
+      ).not.toBeInTheDocument();
+    });
+
+    test("dragging in a day's column creates a segment in only that weekday's storage", () => {
+      setup();
+      render(<DayPlanner />);
+      toggleLayout();
+
+      dragInColumn('wednesday', 88, 176); // 9am -> 11am
+      fireEvent.change(screen.getByPlaceholderText("What's planned?"), { target: { value: 'Dentist' } });
+      fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+
+      const stored = JSON.parse(localStorage.getItem('circular-clock-mvp:week:wednesday') ?? '[]');
+      expect(stored).toHaveLength(1);
+      expect(stored[0]).toMatchObject({ startHour: 9, endHour: 11, label: 'Dentist' });
+      expect(localStorage.getItem('circular-clock-mvp:segments')).toBeNull();
+      expect(localStorage.getItem('circular-clock-mvp:week:monday')).toBeNull();
+      expect(
+        within(screen.getByTestId('day-column-wednesday')).getByRole('button', { name: 'Dentist' })
+      ).toBeInTheDocument();
+    });
+
+    test("editing and deleting a block route to that block's weekday", () => {
+      setup();
+      localStorage.setItem(
+        'circular-clock-mvp:week:friday',
+        JSON.stringify([{ id: 'f1', startHour: 8, endHour: 9, label: 'Gym', fill: '', textColor: '' }])
+      );
+      render(<DayPlanner />);
+      toggleLayout();
+
+      fireEvent.click(screen.getByRole('button', { name: 'Gym' }));
+      fireEvent.change(screen.getByDisplayValue('Gym'), { target: { value: 'Gym Updated' } });
+      fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+      expect(JSON.parse(localStorage.getItem('circular-clock-mvp:week:friday')!)[0].label).toBe('Gym Updated');
+
+      fireEvent.click(screen.getByRole('button', { name: 'Gym Updated' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Delete' }));
+      expect(screen.queryByRole('button', { name: 'Gym Updated' })).not.toBeInTheDocument();
+      expect(localStorage.getItem('circular-clock-mvp:segments')).toBeNull();
+    });
+
+    test("a day header's Clear asks for confirmation and clears only that day", () => {
+      setup();
+      localStorage.setItem(
+        'circular-clock-mvp:week:tuesday',
+        JSON.stringify([{ id: 't1', startHour: 8, endHour: 9, label: 'TuesdayTask', fill: '', textColor: '' }])
+      );
+      localStorage.setItem(
+        'circular-clock-mvp:week:wednesday',
+        JSON.stringify([{ id: 'w1', startHour: 8, endHour: 9, label: 'WednesdayTask', fill: '', textColor: '' }])
+      );
+      render(<DayPlanner />);
+      toggleLayout();
+
+      fireEvent.click(screen.getByRole('button', { name: "Clear Tuesday's tasks" }));
+      const dialog = screen.getByRole('dialog', { name: "Clear Tuesday's tasks?" });
+
+      fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+      expect(screen.getByRole('button', { name: 'TuesdayTask' })).toBeInTheDocument();
+
+      fireEvent.click(screen.getByRole('button', { name: "Clear Tuesday's tasks" }));
+      fireEvent.click(
+        within(screen.getByRole('dialog', { name: "Clear Tuesday's tasks?" })).getByRole('button', { name: 'Clear' })
+      );
+      expect(screen.queryByRole('button', { name: 'TuesdayTask' })).not.toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'WednesdayTask' })).toBeInTheDocument();
+    });
+
+    test('toggling the layout and switching modes never changes stored data', () => {
+      setup();
+      localStorage.setItem(
+        'circular-clock-mvp:week:monday',
+        JSON.stringify([{ id: 'm1', startHour: 8, endHour: 9, label: 'Task', fill: '', textColor: '' }])
+      );
+      render(<DayPlanner />);
+      const snapshot = JSON.stringify({ ...localStorage });
+
+      toggleLayout();
+      toggleLayout();
+      toggleLayout();
+      switchToDayMode();
+
+      expect(JSON.stringify({ ...localStorage })).toBe(snapshot);
+    });
+
+    test('the weekday arrow shortcuts do nothing in the linear layout', () => {
+      setup();
+      render(<DayPlanner />);
+      toggleLayout();
+
+      fireEvent.keyDown(window, { key: 'ArrowRight', metaKey: true, shiftKey: true });
+      toggleLayout();
+
+      // Selected day is still today (Monday), not Tuesday.
+      expect(screen.getByRole('button', { name: /^Mon/ })).toHaveAttribute('aria-pressed', 'true');
+    });
+
+    test('the arrow-key tip is not shown in the linear layout', () => {
+      setup();
+      render(<DayPlanner />);
+      expect(screen.getByText(/move between days/)).toBeInTheDocument();
+      toggleLayout();
+      expect(screen.queryByText(/move between days/)).not.toBeInTheDocument();
+    });
+  });
 });

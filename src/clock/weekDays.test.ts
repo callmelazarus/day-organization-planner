@@ -6,6 +6,7 @@ import {
   getTodayWeekday,
   weekdayStorageKey,
   getAdjacentWeekday,
+  getWeekDates,
 } from './weekDays';
 
 describe('weekDays', () => {
@@ -41,5 +42,33 @@ describe('weekDays', () => {
   test('getAdjacentWeekday goes back to the previous day, wrapping Sunday to Saturday', () => {
     expect(getAdjacentWeekday('monday', 'previous')).toBe('sunday');
     expect(getAdjacentWeekday('sunday', 'previous')).toBe('saturday');
+  });
+
+  describe('getWeekDates', () => {
+    test('returns the Sunday-to-Saturday week containing the given date', () => {
+      const dates = getWeekDates(new Date(2026, 0, 7)); // Wed Jan 7 2026
+      expect(dates.sunday.getDate()).toBe(4);
+      expect(dates.wednesday.getDate()).toBe(7);
+      expect(dates.saturday.getDate()).toBe(10);
+    });
+
+    test('crosses a month boundary correctly', () => {
+      const dates = getWeekDates(new Date(2026, 1, 25)); // Wed Feb 25 2026
+      expect(dates.sunday.getMonth()).toBe(1);
+      expect(dates.sunday.getDate()).toBe(22);
+      expect(dates.saturday.getDate()).toBe(28);
+    });
+
+    test('on a Sunday, that day is the first day of the week', () => {
+      const dates = getWeekDates(new Date(2026, 0, 4));
+      expect(dates.sunday.getDate()).toBe(4);
+      expect(dates.saturday.getDate()).toBe(10);
+    });
+
+    test('on a Saturday, that day is the last day of the week', () => {
+      const dates = getWeekDates(new Date(2026, 0, 10));
+      expect(dates.sunday.getDate()).toBe(4);
+      expect(dates.saturday.getDate()).toBe(10);
+    });
   });
 });

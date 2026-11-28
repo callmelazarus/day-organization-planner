@@ -50,3 +50,12 @@ export function getAdjacentWeekday(day: WeekDay, direction: 'next' | 'previous')
   const delta = direction === 'next' ? 1 : -1;
   return WEEKDAYS[(index + delta + WEEKDAYS.length) % WEEKDAYS.length];
 }
+
+export function getWeekDates(now: Date = new Date()): Record<WeekDay, Date> {
+  const sunday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - now.getDay());
+  const dates = {} as Record<WeekDay, Date>;
+  WEEKDAYS.forEach((day, index) => {
+    dates[day] = new Date(sunday.getFullYear(), sunday.getMonth(), sunday.getDate() + index);
+  });
+  return dates;
+}

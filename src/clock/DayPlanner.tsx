@@ -4,6 +4,7 @@ import { ClockDial } from './ClockDial';
 import { ConfirmModal } from './ConfirmModal';
 import { CurrentTimeToggle } from './CurrentTimeToggle';
 import { DayInfoBubbles } from './DayInfoBubbles';
+import { LayoutToggle } from './LayoutToggle';
 import { ModeToggle } from './ModeToggle';
 import { NotesPanel } from './NotesPanel';
 import { NotesToggle } from './NotesToggle';
@@ -11,6 +12,7 @@ import { SegmentPopup } from './SegmentPopup';
 import { TaskListModal } from './TaskListModal';
 import { TodoList } from './TodoList';
 import { WeekDaySelector } from './WeekDaySelector';
+import { WeekLinearGrid } from './WeekLinearGrid';
 import { WeekTaskListModal } from './WeekTaskListModal';
 import { getFractionalHour } from './currentTime';
 import { downloadDialsSnapshot, downloadWeekSnapshot } from './exportSnapshot';
@@ -21,7 +23,13 @@ import { useSegments } from './useSegments';
 import { useTodos } from './useTodos';
 import { useWeekSegments } from './useWeekSegments';
 import { MOBILE_BREAKPOINT_PX, useIsMobile } from './useIsMobile';
-import { WEEKDAYS, WEEKDAY_FULL_LABELS, getAdjacentWeekday, getTodayWeekday } from './weekDays';
+import {
+  WEEKDAYS,
+  WEEKDAY_FULL_LABELS,
+  getAdjacentWeekday,
+  getTodayWeekday,
+  getWeekDates,
+} from './weekDays';
 import type { WeekDay } from './weekDays';
 import type { Mode, Segment } from './types';
 
@@ -36,12 +44,14 @@ interface Anchor {
 }
 
 interface PendingCreate {
+  day: WeekDay;
   startHour: number;
   endHour: number;
   anchor: Anchor;
 }
 
 interface PendingEdit {
+  day: WeekDay;
   segment: Segment;
   anchor: Anchor;
 }
@@ -65,6 +75,8 @@ export function DayPlanner(): ReactElement {
   const { notes, setNotes } = useNotes();
 
   const [mode, setMode] = useState<Mode>('week');
+  const [isLinear, setIsLinear] = useState(false);
+  const [clearTargetDay, setClearTargetDay] = useState<WeekDay | null>(null);
   const [selectedDay, setSelectedDay] = useState<WeekDay>(() => getTodayWeekday());
   const [pendingCreate, setPendingCreate] = useState<PendingCreate | null>(null);
   const [pendingEdit, setPendingEdit] = useState<PendingEdit | null>(null);
@@ -87,6 +99,8 @@ export function DayPlanner(): ReactElement {
   const currentHour = isCurrentTimeOn ? getFractionalHour(now) : null;
   const { isFaded, run } = useCrossfadeTransition();
 
+  const isLinearWeek = mode === 'week' && isLinear;
+
   const activeSegments = mode === 'single' ? singleDay.segments : week.byDay[selectedDay];
   const daytimeSegments = filterDaytime(activeSegments);
   const nighttimeSegments = filterNighttime(activeSegments);
@@ -100,19 +114,19 @@ export function DayPlanner(): ReactElement {
       ? { startHour: pendingCreate.startHour, endHour: pendingCreate.endHour }
       : null;
 
-  function addActiveSegment(startHour: number, endHour: number, label: string): void {
+  function addActiveSegment(day: WeekDay, startHour: number, endHour: number, label: string): void {
     if (mode === 'single') singleDay.addSegment(startHour, endHour, label);
-    else week.addSegment(selectedDay, startHour, endHour, label);
+    else week.addSegment(day, startHour, endHour, label);
   }
 
-  function updateActiveSegment(id: string, label: string): void {
+  function updateActiveSegment(day: WeekDay, id: string, label: string): void {
     if (mode === 'single') singleDay.updateSegment(id, label);
-    else week.updateSegment(selectedDay, id, label);
+    else week.updateSegment(day, id, label);
   }
 
-  function deleteActiveSegment(id: string): void {
+  function deleteActiveSegment(day: WeekDay, id: string): void {
     if (mode === 'single') singleDay.deleteSegment(id);
-    else week.deleteSegment(selectedDay, id);
+    else week.deleteSegment(day, id);
   }
 
   function clearActiveSegments(): void {
@@ -122,12 +136,22 @@ export function DayPlanner(): ReactElement {
 
   function handleCreateSegment(startHour: number, endHour: number, anchor: Anchor): void {
     setPendingEdit(null);
-    setPendingCreate({ startHour, endHour, anchor });
+    setPendingCreate({ day: selectedDay, startHour, endHour, anchor });
   }
 
   function handleSegmentClick(segment: Segment, event: MouseEvent<SVGElement>): void {
     setPendingCreate(null);
-    setPendingEdit({ segment, anchor: { x: event.clientX, y: event.clientY } });
+    setPendingEdit({ day: selectedDay, segment, anchor: { x: event.clientX, y: event.clientY } });
+  }
+
+  function handleLinearCreate(day: WeekDay, startHour: number, endHour: number, anchor: Anchor): void {
+    setPendingEdit(null);
+    setPendingCreate({ day, startHour, endHour, anchor });
+  }
+
+  function handleLinearSegmentClick(day: WeekDay, segment: Segment, event: MouseEvent<HTMLElement>): void {
+    setPendingCreate(null);
+    setPendingEdit({ day, segment, anchor: { x: event.clientX, y: event.clientY } });
   }
 
   function handleClear(): void {
@@ -154,7 +178,7 @@ export function DayPlanner(): ReactElement {
         return;
       }
 
-      if (mode !== 'week') return;
+      if (mode !== 'week' || isLinear) return;
       if (event.key === 'ArrowRight') {
         event.preventDefault();
         handleSelectDay(getAdjacentWeekday(selectedDay, 'next'));
@@ -166,7 +190,7 @@ export function DayPlanner(): ReactElement {
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- handleToggleMode/handleSelectDay are plain functions redefined each render; mode/isFaded/selectedDay are their only reactive inputs
-  }, [mode, isFaded, selectedDay]);
+  }, [mode, isLinear, isFaded, selectedDay]);
 
   function handleSelectDay(day: WeekDay): void {
     if (isFaded) return;
@@ -232,6 +256,9 @@ export function DayPlanner(): ReactElement {
           onToggle={() => setIsCurrentTimeOn((prev) => !prev)}
         />
         <NotesToggle isOpen={isNotesOpen} onToggle={() => setIsNotesOpen((prev) => !prev)} />
+        {mode === 'week' && (
+          <LayoutToggle isLinear={isLinear} onToggle={() => setIsLinear((prev) => !prev)} />
+        )}
       </div>
       <NotesPanel
         isOpen={isNotesOpen}
@@ -242,7 +269,7 @@ export function DayPlanner(): ReactElement {
       />
 
       <div style={{ opacity: isFaded ? 0 : 1, transition: 'opacity 160ms ease' }}>
-        {mode === 'week' ? (
+        {isLinearWeek ? null : mode === 'week' ? (
           <WeekDaySelector
             selectedDay={selectedDay}
             todayDay={getTodayWeekday()}
@@ -253,6 +280,38 @@ export function DayPlanner(): ReactElement {
         )}
       </div>
 
+      {isLinearWeek && (
+        <div
+          style={{
+            width: '100%',
+            display: 'flex',
+            justifyContent: 'center',
+            opacity: isFaded ? 0 : 1,
+            transition: 'opacity 160ms ease',
+          }}
+        >
+          <WeekLinearGrid
+            segmentsByDay={week.byDay}
+            weekDates={getWeekDates(now)}
+            todayDay={getTodayWeekday(now)}
+            currentHour={currentHour}
+            pendingRange={
+              pendingCreate
+                ? {
+                    day: pendingCreate.day,
+                    startHour: pendingCreate.startHour,
+                    endHour: pendingCreate.endHour,
+                  }
+                : null
+            }
+            onCreateSegment={handleLinearCreate}
+            onSegmentClick={handleLinearSegmentClick}
+            onClearDay={setClearTargetDay}
+          />
+        </div>
+      )}
+
+      {!isLinearWeek && (
       <div
         ref={dialsRowRef}
         data-testid="dials-row"
@@ -289,8 +348,9 @@ export function DayPlanner(): ReactElement {
           <span style={{ fontSize: 20 }}>{NIGHTTIME_LABEL}</span>
         </div>
       </div>
+      )}
 
-      {mode === 'week' && (
+      {mode === 'week' && !isLinear && (
         <div style={{ position: 'fixed', left: -10000, top: -10000 }} aria-hidden="true">
           {WEEKDAYS.map((day) => (
             <div
@@ -319,9 +379,11 @@ export function DayPlanner(): ReactElement {
       )}
 
       <div style={{ display: 'flex', gap: 12 }}>
-        <button type="button" onClick={handleDownload} title={downloadTooltip} style={{ color: '#999' }}>
-          Download image
-        </button>
+        {!isLinearWeek && (
+          <button type="button" onClick={handleDownload} title={downloadTooltip} style={{ color: '#999' }}>
+            Download image
+          </button>
+        )}
         <button
           type="button"
           onClick={() => setIsTaskListOpen(true)}
@@ -330,9 +392,11 @@ export function DayPlanner(): ReactElement {
         >
           View all tasks
         </button>
-        <button type="button" onClick={handleClear} title={clearTooltip} style={{ color: '#999' }}>
-          Clear
-        </button>
+        {!isLinearWeek && (
+          <button type="button" onClick={handleClear} title={clearTooltip} style={{ color: '#999' }}>
+            Clear
+          </button>
+        )}
       </div>
 
       <TodoList
@@ -347,7 +411,7 @@ export function DayPlanner(): ReactElement {
 
       <span style={{ fontSize: 12, color: '#777' }}>
         Tip: press ⌘+Shift+D (or Ctrl+Shift+D) to switch between day and week mode
-        {mode === 'week' && ', and ⌘+Shift+← / → (or Ctrl+Shift+← / →) to move between days'}
+        {mode === 'week' && !isLinear && ', and ⌘+Shift+← / → (or Ctrl+Shift+← / →) to move between days'}
       </span>
 
       {isTaskListOpen && mode === 'single' && (
@@ -369,13 +433,25 @@ export function DayPlanner(): ReactElement {
         />
       )}
 
+      {clearTargetDay && (
+        <ConfirmModal
+          message={`Clear ${WEEKDAY_FULL_LABELS[clearTargetDay]}'s tasks?`}
+          confirmLabel="Clear"
+          onConfirm={() => {
+            week.clearDay(clearTargetDay);
+            setClearTargetDay(null);
+          }}
+          onCancel={() => setClearTargetDay(null)}
+        />
+      )}
+
       {pendingCreate && (
         <SegmentPopup
           key={`${pendingCreate.startHour}-${pendingCreate.endHour}`}
           x={pendingCreate.anchor.x}
           y={pendingCreate.anchor.y}
           onSubmit={(label) => {
-            addActiveSegment(pendingCreate.startHour, pendingCreate.endHour, label);
+            addActiveSegment(pendingCreate.day, pendingCreate.startHour, pendingCreate.endHour, label);
             setPendingCreate(null);
           }}
           onCancel={() => setPendingCreate(null)}
@@ -389,11 +465,11 @@ export function DayPlanner(): ReactElement {
           y={pendingEdit.anchor.y}
           initialLabel={pendingEdit.segment.label}
           onSubmit={(label) => {
-            updateActiveSegment(pendingEdit.segment.id, label);
+            updateActiveSegment(pendingEdit.day, pendingEdit.segment.id, label);
             setPendingEdit(null);
           }}
           onDelete={() => {
-            deleteActiveSegment(pendingEdit.segment.id);
+            deleteActiveSegment(pendingEdit.day, pendingEdit.segment.id);
             setPendingEdit(null);
           }}
           onCancel={() => setPendingEdit(null)}

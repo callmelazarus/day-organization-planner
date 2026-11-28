@@ -1,13 +1,18 @@
-# Session State: <name>
+# Session State: week-linear-layout
 
 ## Last updated
 
-<date>
+2026-11-28
 
 ## Where things stand
 
-Which plan step is in progress, what's been tried, what's left.
+Design, mockup, and plan are committed. Plan steps 1–5 are implemented
+test-first and staged (not committed). `scripts/validate.sh` passes.
+Remaining: Step 6's manual browser check, then the user's diff review and
+go-ahead to commit.
 
 ## Next action
 
-The single next concrete thing to do when work resumes.
+Manually check the linear layout in the browser (toggle, drag in two
+days, per-day Clear, weekend/today styling, narrow-viewport scroll), note
+the result in `progress.md`, then wait for the user's go-ahead to commit.
