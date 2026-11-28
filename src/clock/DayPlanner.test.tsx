@@ -21,6 +21,17 @@ describe('DayPlanner', () => {
     cleanup();
   });
 
+  function switchToDayMode(): void {
+    // The app loads in Week mode; the mode toggle crossfades over 160ms.
+    const alreadyFake = vi.isFakeTimers();
+    if (!alreadyFake) vi.useFakeTimers();
+    fireEvent.click(screen.getByRole('switch'));
+    act(() => {
+      vi.advanceTimersByTime(200);
+    });
+    if (!alreadyFake) vi.useRealTimers();
+  }
+
   test('renders both the daytime and nighttime dials', () => {
     render(<DayPlanner />);
 
@@ -55,6 +66,7 @@ describe('DayPlanner', () => {
     );
 
     render(<DayPlanner />);
+    switchToDayMode();
 
     expect(screen.getByRole('button', { name: 'Gym' })).toBeInTheDocument();
   });
@@ -83,6 +95,7 @@ describe('DayPlanner', () => {
     );
 
     render(<DayPlanner />);
+    switchToDayMode();
 
     fireEvent.click(screen.getByRole('button', { name: 'Gym' }));
     expect(screen.getByDisplayValue('Gym')).toBeInTheDocument();
@@ -108,6 +121,7 @@ describe('DayPlanner', () => {
     );
 
     render(<DayPlanner />);
+    switchToDayMode();
 
     expect(screen.queryByRole('dialog', { name: 'All tasks' })).not.toBeInTheDocument();
 
@@ -135,6 +149,7 @@ describe('DayPlanner', () => {
     );
 
     render(<DayPlanner />);
+    switchToDayMode();
 
     expect(screen.getByRole('button', { name: 'Gym' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
@@ -164,6 +179,7 @@ describe('DayPlanner', () => {
     );
 
     render(<DayPlanner />);
+    switchToDayMode();
 
     fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
@@ -174,6 +190,7 @@ describe('DayPlanner', () => {
 
   test('the "Download image" button captures both dial SVGs in order with their labels', () => {
     render(<DayPlanner />);
+    switchToDayMode();
 
     fireEvent.click(screen.getByRole('button', { name: 'Download image' }));
 
@@ -229,6 +246,7 @@ describe('DayPlanner', () => {
     vi.setSystemTime(new Date(2026, 0, 1, 10, 0));
 
     render(<DayPlanner />);
+    switchToDayMode();
 
     const toggle = screen.getByRole('button', { name: /current time/i });
     expect(toggle).toHaveAttribute('aria-pressed', 'true');
@@ -242,6 +260,7 @@ describe('DayPlanner', () => {
     vi.setSystemTime(new Date(2026, 0, 1, 10, 0));
 
     render(<DayPlanner />);
+    switchToDayMode();
 
     const toggle = screen.getByRole('button', { name: /current time/i });
     expect(toggle).toHaveAttribute('aria-pressed', 'true');
@@ -275,11 +294,11 @@ describe('DayPlanner', () => {
     expect(screen.getByText('Buy groceries')).toBeInTheDocument();
   });
 
-  test('defaults to Day mode with no weekday selector shown', () => {
+  test('defaults to Week mode with the weekday selector shown', () => {
     render(<DayPlanner />);
 
-    expect(screen.getByRole('switch')).toHaveAttribute('aria-checked', 'false');
-    expect(screen.queryByText('Sun')).not.toBeInTheDocument();
+    expect(screen.getByRole('switch')).toHaveAttribute('aria-checked', 'true');
+    expect(screen.getByText('Sun')).toBeInTheDocument();
   });
 
   test('Day mode shows the Pacific time, date, and Eastern time bubbles in the weekday-selector slot', () => {
@@ -287,6 +306,7 @@ describe('DayPlanner', () => {
     vi.setSystemTime(new Date(2026, 9, 3, 10, 0)); // Oct 3 2026, a Saturday
 
     render(<DayPlanner />);
+    switchToDayMode();
 
     expect(screen.getByText(/PST$/)).toBeInTheDocument();
     expect(screen.getByText('Saturday October 3, 2026')).toBeInTheDocument();
@@ -295,20 +315,21 @@ describe('DayPlanner', () => {
     vi.useRealTimers();
   });
 
-  test('switching to Week mode hides the day-info bubbles and shows the weekday selector instead', () => {
+  test('switching to Day mode hides the weekday selector and shows the day-info bubbles instead', () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date(2026, 0, 5, 10, 0)); // Jan 5 2026 is a Monday
 
     render(<DayPlanner />);
-    expect(screen.getByText(/Monday January 5, 2026/)).toBeInTheDocument();
+    expect(screen.queryByText(/January 5, 2026/)).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Mon/ })).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('switch'));
     act(() => {
       vi.advanceTimersByTime(200);
     });
 
-    expect(screen.queryByText(/January 5, 2026/)).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /^Mon/ })).toBeInTheDocument();
+    expect(screen.getByText(/Monday January 5, 2026/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Mon/ })).not.toBeInTheDocument();
 
     vi.useRealTimers();
   });
@@ -318,25 +339,6 @@ describe('DayPlanner', () => {
     vi.setSystemTime(new Date(2026, 0, 5, 10, 0)); // Jan 5 2026 is a Monday
 
     render(<DayPlanner />);
-
-    expect(screen.getByRole('button', { name: 'Download image' })).toHaveAttribute(
-      'title',
-      'Downloads this single day as an image'
-    );
-    expect(screen.getByRole('button', { name: 'View all tasks' })).toHaveAttribute(
-      'title',
-      "Shows this single day's tasks"
-    );
-    expect(screen.getByRole('button', { name: 'Clear' })).toHaveAttribute(
-      'title',
-      "Clears this single day's tasks"
-    );
-    expect(screen.queryByText(/act on this single day/)).not.toBeInTheDocument();
-
-    fireEvent.click(screen.getByRole('switch'));
-    act(() => {
-      vi.advanceTimersByTime(200);
-    });
 
     expect(screen.getByRole('button', { name: 'Download image' })).toHaveAttribute(
       'title',
@@ -351,6 +353,25 @@ describe('DayPlanner', () => {
       "Clears only the selected day's tasks"
     );
     expect(screen.queryByText(/aggregate all 7 days/)).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('switch'));
+    act(() => {
+      vi.advanceTimersByTime(200);
+    });
+
+    expect(screen.getByRole('button', { name: 'Download image' })).toHaveAttribute(
+      'title',
+      'Downloads this single day as an image'
+    );
+    expect(screen.getByRole('button', { name: 'View all tasks' })).toHaveAttribute(
+      'title',
+      "Shows this single day's tasks"
+    );
+    expect(screen.getByRole('button', { name: 'Clear' })).toHaveAttribute(
+      'title',
+      "Clears this single day's tasks"
+    );
+    expect(screen.queryByText(/act on this single day/)).not.toBeInTheDocument();
 
     vi.useRealTimers();
   });
@@ -382,15 +403,11 @@ describe('DayPlanner', () => {
     vi.useRealTimers();
   });
 
-  test('switching to Week mode shows the weekday selector defaulting to today', () => {
+  test('defaults to Week mode, showing the weekday selector with today selected', () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date(2026, 0, 5, 10, 0)); // Jan 5 2026 is a Monday
 
     render(<DayPlanner />);
-    fireEvent.click(screen.getByRole('switch'));
-    act(() => {
-      vi.advanceTimersByTime(200);
-    });
 
     expect(screen.getByRole('switch')).toHaveAttribute('aria-checked', 'true');
     expect(screen.getByRole('button', { name: /^Mon/ })).toHaveAttribute('aria-pressed', 'true');
@@ -409,10 +426,6 @@ describe('DayPlanner', () => {
     );
 
     render(<DayPlanner />);
-    fireEvent.click(screen.getByRole('switch'));
-    act(() => {
-      vi.advanceTimersByTime(200);
-    });
 
     expect(screen.getByRole('button', { name: 'Standup' })).toBeInTheDocument();
 
@@ -449,10 +462,6 @@ describe('DayPlanner', () => {
     );
 
     render(<DayPlanner />);
-    fireEvent.click(screen.getByRole('switch'));
-    act(() => {
-      vi.advanceTimersByTime(200);
-    });
 
     fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
     const confirmDialog = screen.getByRole('dialog', { name: "Clear Monday's tasks?" });
@@ -480,10 +489,6 @@ describe('DayPlanner', () => {
     vi.setSystemTime(new Date(2026, 0, 5, 10, 0)); // Jan 5 2026 is a Monday
 
     render(<DayPlanner />);
-    fireEvent.click(screen.getByRole('switch'));
-    act(() => {
-      vi.advanceTimersByTime(200);
-    });
 
     fireEvent.click(screen.getByRole('button', { name: 'Download image' }));
 
@@ -502,7 +507,7 @@ describe('DayPlanner', () => {
 
     render(<DayPlanner />);
 
-    // First click schedules single -> week.
+    // First click schedules week -> single.
     fireEvent.click(screen.getByRole('switch'));
     act(() => {
       vi.advanceTimersByTime(80); // partway through the 160ms crossfade; still faded
@@ -515,8 +520,8 @@ describe('DayPlanner', () => {
       vi.advanceTimersByTime(200); // let the first (only) transition finish
     });
 
-    expect(screen.getByRole('switch')).toHaveAttribute('aria-checked', 'true');
-    expect(screen.getByRole('button', { name: /^Mon/ })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('switch')).toHaveAttribute('aria-checked', 'false');
+    expect(screen.queryByRole('button', { name: /^Mon/ })).not.toBeInTheDocument();
 
     vi.useRealTimers();
   });
@@ -539,10 +544,6 @@ describe('DayPlanner', () => {
     );
 
     render(<DayPlanner />);
-    fireEvent.click(screen.getByRole('switch'));
-    act(() => {
-      vi.advanceTimersByTime(200);
-    });
 
     // Edit the Monday segment's label via the popup.
     fireEvent.click(screen.getByRole('button', { name: 'Gym' }));
@@ -590,10 +591,6 @@ describe('DayPlanner', () => {
     );
 
     render(<DayPlanner />);
-    fireEvent.click(screen.getByRole('switch'));
-    act(() => {
-      vi.advanceTimersByTime(200);
-    });
 
     fireEvent.click(screen.getByRole('button', { name: 'View all tasks' }));
 

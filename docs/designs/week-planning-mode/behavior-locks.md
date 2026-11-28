@@ -37,17 +37,17 @@ is broken if any future change makes its proof condition false.
 - **Test pointer:** `src/clock/DayPlanner.test.tsx` ("switching modes does
   not affect the shared to-do list").
 
-## Lock 4: Fresh page load always starts in Day mode with the time indicator on
+## Lock 4: Fresh page load always starts in Week mode with the time indicator on
 
 - **Invariant:** On every fresh page load, regardless of any prior
-  session's state, the app initializes with mode = Day and the
+  session's state, the app initializes with mode = Week and the
   current-time indicator toggle = on. Neither value is read from
   persisted storage.
 - **Proof condition:** A test that mounts the app fresh and asserts the
-  initial mode is `'single'` and `isCurrentTimeOn` is `true`.
+  initial mode is `'week'` and `isCurrentTimeOn` is `true`.
 - **Test pointer:** `src/clock/DayPlanner.test.tsx` ("renders the
   current-time toggle button, on by default with a current-time line
-  shown" and "defaults to Day mode with no weekday selector shown").
+  shown" and "defaults to Week mode with the weekday selector shown").
 
 ## Lock 5: Entering week mode always defaults to today's weekday
 

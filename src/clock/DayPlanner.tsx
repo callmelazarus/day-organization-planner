@@ -64,7 +64,7 @@ export function DayPlanner(): ReactElement {
     useTodos();
   const { notes, setNotes } = useNotes();
 
-  const [mode, setMode] = useState<Mode>('single');
+  const [mode, setMode] = useState<Mode>('week');
   const [selectedDay, setSelectedDay] = useState<WeekDay>(() => getTodayWeekday());
   const [pendingCreate, setPendingCreate] = useState<PendingCreate | null>(null);
   const [pendingEdit, setPendingEdit] = useState<PendingEdit | null>(null);
