@@ -8,6 +8,7 @@ import {
   blockGeometry,
   computeDragRange,
   hourToOffset,
+  offsetToCell,
   offsetToHour,
 } from './linearGrid';
 import type { Segment } from './types';
@@ -85,10 +86,7 @@ export function WeekLinearGrid({
 
   function handlePointerDown(day: WeekDay, event: ReactPointerEvent<HTMLDivElement>): void {
     const offset = offsetFromPointer(event);
-    const cell = Math.min(
-      LINEAR_END_HOUR - 1,
-      Math.max(LINEAR_START_HOUR, LINEAR_START_HOUR + Math.floor(offset / HOUR_HEIGHT_PX))
-    );
+    const cell = offsetToCell(offset);
     event.currentTarget.setPointerCapture?.(event.pointerId);
     setDrag({ day, anchorHour: cell, currentHour: cell });
   }

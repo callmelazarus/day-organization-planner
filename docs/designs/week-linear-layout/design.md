@@ -31,7 +31,7 @@ Day mode is unchanged and the button is hidden there.
   - Segments render as absolutely positioned blocks (top/height from
     start/end hour), using the segment's existing pastel fill/text color,
     label, and time range. Click a block → existing edit popup.
-  - **Drag-to-create** in a column: pointer y → hour, snapped to the hour,
+  - **Drag-to-create** in a column: pointer y → hour, snapped to 30 minutes,
     live preview block while dragging, then the existing create popup.
     Data goes through the same `week.addSegment(day, start, end, label)`.
   - Red current-time line on today's column only, following the existing

@@ -109,21 +109,32 @@ describe('WeekLinearGrid', () => {
     const props = renderGrid();
     const col = mockColumnTop('tuesday');
 
-    pointer(col, 'pointerdown', 176 + 10); // cell 11 (offset 186 -> 7 + 4.2)
+    pointer(col, 'pointerdown', 176 + 5); // offset 181 -> the 11:00-11:30 cell
     pointer(col, 'pointermove', 88);
     pointer(col, 'pointerup', 88);
 
-    expect(props.onCreateSegment).toHaveBeenCalledWith('tuesday', 9, 12, { x: 50, y: 88 });
+    expect(props.onCreateSegment).toHaveBeenCalledWith('tuesday', 9, 11.5, { x: 50, y: 88 });
   });
 
-  test('a plain click creates the one-hour cell under the pointer', () => {
+  test('a plain click creates the half-hour cell under the pointer', () => {
     const props = renderGrid();
     const col = mockColumnTop('tuesday');
 
-    pointer(col, 'pointerdown', 100); // 7 + floor(100/44) = cell 9
+    pointer(col, 'pointerdown', 100); // 100/22 = 4.5 -> the 9:00-9:30 cell
     pointer(col, 'pointerup', 100);
 
-    expect(props.onCreateSegment).toHaveBeenCalledWith('tuesday', 9, 10, { x: 50, y: 100 });
+    expect(props.onCreateSegment).toHaveBeenCalledWith('tuesday', 9, 9.5, { x: 50, y: 100 });
+  });
+
+  test('dragging by half-hour steps creates a 30-minute-granular range', () => {
+    const props = renderGrid();
+    const col = mockColumnTop('tuesday');
+
+    pointer(col, 'pointerdown', 88); // 9:00 cell
+    pointer(col, 'pointermove', 143); // 143/22 = 6.5 steps -> rounds to the 10:30 boundary
+    pointer(col, 'pointerup', 143);
+
+    expect(props.onCreateSegment).toHaveBeenCalledWith('tuesday', 9, 10.5, { x: 50, y: 143 });
   });
 
   test('a cancelled pointer interaction discards the drag without creating a segment', () => {
