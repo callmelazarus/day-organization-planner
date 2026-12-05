@@ -773,6 +773,58 @@ describe('DayPlanner', () => {
       expect(screen.getByRole('button', { name: /^Mon/ })).toHaveAttribute('aria-pressed', 'true');
     });
 
+    test('Cmd+Shift+F switches the week view between the linear layout and the dials', () => {
+      setup();
+      render(<DayPlanner />);
+      expect(screen.getByTestId('dials-row')).toBeInTheDocument();
+
+      fireEvent.keyDown(window, { key: 'f', metaKey: true, shiftKey: true });
+      act(() => {
+        vi.advanceTimersByTime(200);
+      });
+      expect(screen.getByTestId('week-linear-grid')).toBeInTheDocument();
+      expect(screen.queryByTestId('dials-row')).not.toBeInTheDocument();
+
+      fireEvent.keyDown(window, { key: 'F', ctrlKey: true, shiftKey: true });
+      act(() => {
+        vi.advanceTimersByTime(200);
+      });
+      expect(screen.getByTestId('dials-row')).toBeInTheDocument();
+      expect(screen.queryByTestId('week-linear-grid')).not.toBeInTheDocument();
+
+      fireEvent.keyDown(window, { key: 'f', metaKey: true, shiftKey: true });
+      act(() => {
+        vi.advanceTimersByTime(200);
+      });
+      expect(screen.getByTestId('week-linear-grid')).toBeInTheDocument();
+    });
+
+    test('Cmd+Shift+F from Day mode jumps to the linear week view', () => {
+      setup();
+      render(<DayPlanner />);
+      switchToDayMode();
+      expect(screen.queryByTestId('week-linear-grid')).not.toBeInTheDocument();
+
+      fireEvent.keyDown(window, { key: 'f', metaKey: true, shiftKey: true });
+      act(() => {
+        vi.advanceTimersByTime(200);
+      });
+
+      expect(screen.getByRole('switch')).toHaveAttribute('aria-checked', 'true');
+      expect(screen.getByTestId('week-linear-grid')).toBeInTheDocument();
+    });
+
+    test('F without both modifiers does nothing', () => {
+      setup();
+      render(<DayPlanner />);
+      fireEvent.keyDown(window, { key: 'f', metaKey: true });
+      fireEvent.keyDown(window, { key: 'f', shiftKey: true });
+      act(() => {
+        vi.advanceTimersByTime(200);
+      });
+      expect(screen.getByTestId('dials-row')).toBeInTheDocument();
+    });
+
     test('the arrow-key tip is not shown in the linear layout', () => {
       setup();
       render(<DayPlanner />);

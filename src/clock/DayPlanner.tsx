@@ -167,6 +167,19 @@ export function DayPlanner(): ReactElement {
     });
   }
 
+  function handleToggleLinearView(): void {
+    if (isFaded) return;
+    run(() => {
+      if (mode === 'single') {
+        setMode('week');
+        setSelectedDay(getTodayWeekday());
+        setIsLinear(true);
+      } else {
+        setIsLinear((prev) => !prev);
+      }
+    });
+  }
+
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent): void {
       const hasShortcutModifier = (event.metaKey || event.ctrlKey) && event.shiftKey;
@@ -175,6 +188,12 @@ export function DayPlanner(): ReactElement {
       if (event.key.toLowerCase() === 'd') {
         event.preventDefault();
         handleToggleMode();
+        return;
+      }
+
+      if (event.key.toLowerCase() === 'f') {
+        event.preventDefault();
+        handleToggleLinearView();
         return;
       }
 
@@ -189,7 +208,7 @@ export function DayPlanner(): ReactElement {
     }
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- handleToggleMode/handleSelectDay are plain functions redefined each render; mode/isFaded/selectedDay are their only reactive inputs
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- handleToggleMode/handleToggleLinearView/handleSelectDay are plain functions redefined each render; mode/isLinear/isFaded/selectedDay are their only reactive inputs
   }, [mode, isLinear, isFaded, selectedDay]);
 
   function handleSelectDay(day: WeekDay): void {
@@ -410,7 +429,7 @@ export function DayPlanner(): ReactElement {
       />
 
       <span style={{ fontSize: 12, color: '#777' }}>
-        Tip: press ⌘+Shift+D (or Ctrl+Shift+D) to switch between day and week mode
+        Tip: press ⌘+Shift+D (or Ctrl+Shift+D) to switch between day and week mode, ⌘+Shift+F to toggle the linear week view
         {mode === 'week' && !isLinear && ', and ⌘+Shift+← / → (or Ctrl+Shift+← / →) to move between days'}
       </span>
 
