@@ -16,6 +16,7 @@ const PANEL_BG = '#1a1a1a';
 const BORDER = '#3a3a3a';
 const ACCENT = '#1f9e9e';
 const COPIED_FEEDBACK_MS = 1500;
+const COLLAPSED_OPACITY = 0.55;
 const TOGGLE_SELECTOR = '[aria-controls="notes-panel"]';
 
 type CopyKind = 'plain' | 'research';
@@ -33,6 +34,7 @@ const COPY_BUTTON_BASE: CSSProperties = {
 
 export function NotesPanel({ isOpen, notes, onChange, onOpen, onClose }: NotesPanelProps): ReactElement {
   const [copied, setCopied] = useState<CopyKind | null>(null);
+  const [isHovered, setIsHovered] = useState(false);
   const resetTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const panelRef = useRef<HTMLElement>(null);
 
@@ -75,6 +77,8 @@ export function NotesPanel({ isOpen, notes, onChange, onOpen, onClose }: NotesPa
       ref={panelRef}
       id="notes-panel"
       aria-label="Notes"
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
       style={{
         position: 'fixed',
         top: PANEL_VERTICAL_GAP_PX,
@@ -93,7 +97,8 @@ export function NotesPanel({ isOpen, notes, onChange, onOpen, onClose }: NotesPa
         borderRadius: '0 14px 14px 0',
         boxShadow: '4px 4px 24px rgba(0, 0, 0, 0.4)',
         transform: isOpen ? 'translateX(0)' : `translateX(calc(-100% + ${PEEK_WIDTH_PX}px))`,
-        transition: 'transform 0.35s cubic-bezier(0.4, 0, 0.2, 1)',
+        opacity: isOpen || isHovered ? 1 : COLLAPSED_OPACITY,
+        transition: 'transform 0.35s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s ease',
       }}
     >
       <div

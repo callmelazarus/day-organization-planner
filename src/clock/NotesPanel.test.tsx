@@ -37,6 +37,31 @@ describe('NotesPanel', () => {
     expect(handleOpen).toHaveBeenCalled();
   });
 
+  describe('collapsed transparency', () => {
+    test('is semi-transparent while closed so it never fully hides the page behind it', () => {
+      render(<NotesPanel isOpen={false} notes="" onChange={() => {}} onOpen={() => {}} onClose={() => {}} />);
+      const opacity = Number(getComputedStyle(screen.getByRole('complementary', { name: 'Notes' })).opacity);
+      expect(opacity).toBeGreaterThan(0);
+      expect(opacity).toBeLessThan(1);
+    });
+
+    test('becomes fully opaque on hover and returns to semi-transparent on leave', () => {
+      render(<NotesPanel isOpen={false} notes="" onChange={() => {}} onOpen={() => {}} onClose={() => {}} />);
+      const panel = screen.getByRole('complementary', { name: 'Notes' });
+
+      fireEvent.mouseEnter(panel);
+      expect(getComputedStyle(panel).opacity).toBe('1');
+
+      fireEvent.mouseLeave(panel);
+      expect(Number(getComputedStyle(panel).opacity)).toBeLessThan(1);
+    });
+
+    test('is fully opaque while open', () => {
+      render(<NotesPanel isOpen={true} notes="" onChange={() => {}} onOpen={() => {}} onClose={() => {}} />);
+      expect(getComputedStyle(screen.getByRole('complementary', { name: 'Notes' })).opacity).toBe('1');
+    });
+  });
+
   describe('click outside', () => {
     test('calls onClose when pressing outside the open panel', () => {
       const handleClose = vi.fn();
