@@ -6,9 +6,9 @@ export interface ModeToggleProps {
   onToggle: () => void;
 }
 
-const ACTIVE_BG = '#1f9e9e';
-const ACTIVE_TEXT = '#e7fbf8';
-const INACTIVE_TEXT = '#999';
+const ACTIVE_BG = 'var(--accent)';
+const ACTIVE_TEXT = 'var(--on-accent)';
+const INACTIVE_TEXT = 'var(--text-muted)';
 
 export function ModeToggle({ mode, onToggle }: ModeToggleProps): ReactElement {
   const isWeek = mode === 'week';
@@ -22,9 +22,9 @@ export function ModeToggle({ mode, onToggle }: ModeToggleProps): ReactElement {
       onClick={onToggle}
       style={{
         display: 'inline-flex',
-        border: '1px solid #3a3a3a',
+        border: '1px solid var(--border)',
         borderRadius: 999,
-        backgroundColor: '#1a1a1a',
+        backgroundColor: 'var(--surface)',
         padding: 3,
         cursor: 'pointer',
         fontFamily: 'inherit',

@@ -12,9 +12,9 @@ export interface NotesPanelProps {
 
 const PEEK_WIDTH_PX = 44;
 const PANEL_VERTICAL_GAP_PX = 84;
-const PANEL_BG = '#1a1a1a';
-const BORDER = '#3a3a3a';
-const ACCENT = '#1f9e9e';
+const PANEL_BG = 'var(--surface)';
+const BORDER = 'var(--border)';
+const ACCENT = 'var(--accent)';
 const COPIED_FEEDBACK_MS = 1500;
 const COLLAPSED_OPACITY = 0.55;
 const TOGGLE_SELECTOR = '[aria-controls="notes-panel"]';
@@ -26,7 +26,7 @@ const COPY_BUTTON_BASE: CSSProperties = {
   border: `1px solid ${BORDER}`,
   borderRadius: 999,
   backgroundColor: PANEL_BG,
-  color: '#ccc',
+  color: 'var(--text-soft)',
   cursor: 'pointer',
   padding: 0,
   fontFamily: 'inherit',
@@ -123,7 +123,7 @@ export function NotesPanel({ isOpen, notes, onChange, onOpen, onClose }: NotesPa
           style={{
             flex: 1,
             resize: 'none',
-            backgroundColor: '#111',
+            backgroundColor: 'var(--surface-inset)',
             border: `1px solid ${BORDER}`,
             borderRadius: 10,
             color: 'inherit',
@@ -172,7 +172,7 @@ export function NotesPanel({ isOpen, notes, onChange, onOpen, onClose }: NotesPa
             border: 'none',
             borderRadius: '0 14px 14px 0',
             background: 'linear-gradient(90deg, transparent, rgba(31, 158, 158, 0.12))',
-            color: '#777',
+            color: 'var(--text-dim)',
             cursor: 'pointer',
           }}
         >

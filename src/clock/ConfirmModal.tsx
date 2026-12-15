@@ -43,7 +43,7 @@ export function ConfirmModal({
       style={{
         position: 'fixed',
         inset: 0,
-        backgroundColor: 'rgba(0, 0, 0, 0.5)',
+        backgroundColor: 'var(--scrim)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -60,9 +60,9 @@ export function ConfirmModal({
           gap: 20,
           padding: 24,
           borderRadius: 12,
-          backgroundColor: '#d9d9d9',
-          color: '#1a1a1a',
-          boxShadow: '0 8px 24px rgba(0, 0, 0, 0.4)',
+          backgroundColor: 'var(--modal-bg)',
+          color: 'var(--modal-text)',
+          boxShadow: 'var(--shadow-md)',
           minWidth: 280,
         }}
       >
@@ -71,7 +71,7 @@ export function ConfirmModal({
           <button
             type="button"
             onClick={onCancel}
-            style={{ backgroundColor: '#9e9e9e', color: '#1a1a1a' }}
+            style={{ backgroundColor: 'var(--btn-neutral-bg)', color: 'var(--modal-text)' }}
           >
             {cancelLabel}
           </button>

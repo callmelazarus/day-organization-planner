@@ -190,17 +190,18 @@ describe('WeekLinearGrid', () => {
     expect(screen.queryByTestId('current-time-line')).toBeNull();
   });
 
-  test('weekend headers are styled differently from weekday headers, and today wins over weekend', () => {
+  test('weekend headers are marked as weekend, and today wins over weekend', () => {
+    // jsdom drops CSS variables from inline styles, so assert on the data-tone hook.
+    const tone = (day: WeekDay): string | null => screen.getByTestId(`day-header-${day}`).getAttribute('data-tone');
+
     renderGrid({ todayDay: 'saturday' });
-    const weekday = getComputedStyle(screen.getByTestId('day-header-monday')).backgroundColor;
-    const sunday = getComputedStyle(screen.getByTestId('day-header-sunday')).backgroundColor;
-    const saturdayToday = getComputedStyle(screen.getByTestId('day-header-saturday')).backgroundColor;
-    expect(sunday).not.toBe(weekday);
-    expect(saturdayToday).not.toBe(sunday);
-    expect(saturdayToday).not.toBe(weekday);
+    expect(tone('monday')).toBe('weekday');
+    expect(tone('sunday')).toBe('weekend');
+    expect(tone('saturday')).toBe('today');
 
     cleanup();
     renderGrid({ todayDay: 'wednesday' });
-    expect(getComputedStyle(screen.getByTestId('day-header-saturday')).backgroundColor).toBe(sunday);
+    expect(tone('saturday')).toBe('weekend');
+    expect(tone('wednesday')).toBe('today');
   });
 });

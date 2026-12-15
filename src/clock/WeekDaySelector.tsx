@@ -24,15 +24,15 @@ export function WeekDaySelector({
             onClick={() => onSelect(day)}
             aria-pressed={isSelected}
             style={{
-              border: '1px solid #3a3a3a',
+              border: '1px solid var(--border)',
               borderRadius: 999,
               padding: '6px 14px',
               fontSize: '0.85rem',
               fontWeight: 500,
               fontFamily: 'inherit',
               cursor: 'pointer',
-              backgroundColor: isSelected ? '#1f9e9e' : '#1a1a1a',
-              color: isSelected ? '#e7fbf8' : '#999',
+              backgroundColor: isSelected ? 'var(--accent)' : 'var(--surface)',
+              color: isSelected ? 'var(--on-accent)' : 'var(--text-muted)',
             }}
           >
             {WEEKDAY_LABELS[day]}

@@ -51,8 +51,8 @@ export function SegmentPopup({
         gap: 10,
         padding: 16,
         borderRadius: 12,
-        backgroundColor: '#d9d9d9',
-        boxShadow: '0 8px 24px rgba(0, 0, 0, 0.4)',
+        backgroundColor: 'var(--modal-bg)',
+        boxShadow: 'var(--shadow-md)',
         zIndex: 10,
       }}
       data-testid="segment-popup"
@@ -68,8 +68,8 @@ export function SegmentPopup({
           fontSize: '1.05rem',
           borderRadius: 8,
           border: '1px solid #aaa',
-          backgroundColor: '#d9d9d9',
-          color: '#1a1a1a',
+          backgroundColor: 'var(--modal-bg)',
+          color: 'var(--modal-text)',
         }}
       />
       <div style={{ display: 'flex', gap: 8 }}>
@@ -79,7 +79,7 @@ export function SegmentPopup({
         <button
           type="button"
           onClick={onCancel}
-          style={{ backgroundColor: '#9e9e9e', color: '#1a1a1a' }}
+          style={{ backgroundColor: 'var(--btn-neutral-bg)', color: 'var(--modal-text)' }}
         >
           Cancel
         </button>

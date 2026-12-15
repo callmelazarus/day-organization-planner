@@ -41,13 +41,13 @@ const GUTTER_PX = 52;
 const GRID_HEIGHT_PX = (LINEAR_END_HOUR - LINEAR_START_HOUR) * HOUR_HEIGHT_PX;
 const HOURS = Array.from({ length: LINEAR_END_HOUR - LINEAR_START_HOUR }, (_, i) => LINEAR_START_HOUR + i);
 
-const ACCENT = '#1f9e9e';
-const ACCENT_TEXT = '#e7fbf8';
-const LINE = '#333';
-const LINE_SOFT = '#2a2a2a';
-const HEADER_BG = '#202426';
-const WEEKEND_HEADER_BG = '#34373a';
-const TODAY_HEADER_BG = '#1b3a3a';
+const ACCENT = 'var(--accent)';
+const ACCENT_TEXT = 'var(--on-accent)';
+const LINE = 'var(--grid-line)';
+const LINE_SOFT = 'var(--grid-line-soft)';
+const HEADER_BG = 'var(--grid-header-bg)';
+const WEEKEND_HEADER_BG = 'var(--grid-weekend-bg)';
+const TODAY_HEADER_BG = 'var(--grid-today-bg)';
 
 function hourLabelText(hour: number): string {
   const displayHour = hour % 12 === 0 ? 12 : hour % 12;
@@ -123,7 +123,7 @@ export function WeekLinearGrid({
         overflowX: 'auto',
         border: `1px solid ${LINE}`,
         borderRadius: 12,
-        backgroundColor: '#1a1a1a',
+        backgroundColor: 'var(--surface)',
       }}
     >
       <div
@@ -139,6 +139,7 @@ export function WeekLinearGrid({
             key={day}
             data-testid={`day-header-${day}`}
             aria-current={day === todayDay ? 'date' : undefined}
+            data-tone={day === todayDay ? 'today' : isWeekend(day) ? 'weekend' : 'weekday'}
             style={{
               backgroundColor: headerBackground(day, todayDay),
               borderBottom: `1px solid ${LINE}`,
@@ -150,7 +151,7 @@ export function WeekLinearGrid({
             }}
           >
             <span style={{ fontSize: '1.25rem', fontWeight: 600 }}>{weekDates[day].getDate()}</span>
-            <span style={{ color: day === todayDay ? ACCENT_TEXT : isWeekend(day) ? '#b5b8bb' : '#999', fontSize: '0.85rem' }}>
+            <span style={{ color: day === todayDay ? ACCENT_TEXT : isWeekend(day) ? '#b5b8bb' : 'var(--text-muted)', fontSize: '0.85rem' }}>
               {WEEKDAY_LABELS[day]}
             </span>
             <button
@@ -162,9 +163,9 @@ export function WeekLinearGrid({
                 marginLeft: 'auto',
                 alignSelf: 'center',
                 fontSize: '0.68rem',
-                color: '#999',
+                color: 'var(--text-muted)',
                 background: 'none',
-                border: '1px solid #3a3a3a',
+                border: '1px solid var(--border)',
                 borderRadius: 6,
                 padding: '1px 8px',
                 cursor: 'pointer',
@@ -182,7 +183,7 @@ export function WeekLinearGrid({
               style={{
                 height: HOUR_HEIGHT_PX,
                 fontSize: '0.7rem',
-                color: '#999',
+                color: 'var(--text-muted)',
                 textAlign: 'right',
                 padding: '2px 6px 0 0',
                 borderTop: index === 0 ? 'none' : `1px solid ${LINE_SOFT}`,

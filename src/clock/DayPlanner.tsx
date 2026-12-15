@@ -399,7 +399,7 @@ export function DayPlanner(): ReactElement {
 
       <div style={{ display: 'flex', gap: 12 }}>
         {!isLinearWeek && (
-          <button type="button" onClick={handleDownload} title={downloadTooltip} style={{ color: '#999' }}>
+          <button type="button" onClick={handleDownload} title={downloadTooltip} style={{ color: 'var(--text-muted)' }}>
             Download image
           </button>
         )}
@@ -407,12 +407,12 @@ export function DayPlanner(): ReactElement {
           type="button"
           onClick={() => setIsTaskListOpen(true)}
           title={viewAllTasksTooltip}
-          style={{ color: '#999' }}
+          style={{ color: 'var(--text-muted)' }}
         >
           View all tasks
         </button>
         {!isLinearWeek && (
-          <button type="button" onClick={handleClear} title={clearTooltip} style={{ color: '#999' }}>
+          <button type="button" onClick={handleClear} title={clearTooltip} style={{ color: 'var(--text-muted)' }}>
             Clear
           </button>
         )}
@@ -428,7 +428,7 @@ export function DayPlanner(): ReactElement {
         onClearAll={clearTodos}
       />
 
-      <span style={{ fontSize: 12, color: '#777' }}>
+      <span style={{ fontSize: 12, color: 'var(--text-dim)' }}>
         Tip: press ⌘+Shift+D (or Ctrl+Shift+D) to switch between day and week mode, ⌘+Shift+F to toggle the linear week view
         {mode === 'week' && !isLinear && ', and ⌘+Shift+← / → (or Ctrl+Shift+← / →) to move between days'}
       </span>

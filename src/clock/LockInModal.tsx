@@ -12,7 +12,7 @@ export interface LockInModalProps {
   onClose: () => void;
 }
 
-const ACCENT = '#1f9e9e';
+const ACCENT = 'var(--accent)';
 const COUNTDOWN_COLOR = '#2fd06f';
 
 export function LockInModal({ timeLabel, isComplete, animation, avatarId, onClose }: LockInModalProps): ReactElement {
@@ -34,7 +34,7 @@ export function LockInModal({ timeLabel, isComplete, animation, avatarId, onClos
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: 'rgba(0, 0, 0, 0.75)',
+        backgroundColor: 'var(--scrim-strong)',
       }}
     >
       <div
@@ -43,10 +43,10 @@ export function LockInModal({ timeLabel, isComplete, animation, avatarId, onClos
           boxSizing: 'border-box',
           padding: '28px 28px 32px',
           textAlign: 'center',
-          backgroundColor: '#1a1a1a',
-          border: '1px solid #3a3a3a',
+          backgroundColor: 'var(--surface)',
+          border: '1px solid var(--border)',
           borderRadius: 18,
-          boxShadow: '0 20px 60px rgba(0, 0, 0, 0.6)',
+          boxShadow: 'var(--shadow-lg)',
         }}
       >
         <h1
@@ -70,7 +70,7 @@ export function LockInModal({ timeLabel, isComplete, animation, avatarId, onClos
             onClick={onClose}
             style={{
               padding: '8px 22px',
-              border: '1px solid #3a3a3a',
+              border: '1px solid var(--border)',
               borderRadius: 999,
               backgroundColor: 'transparent',
               color: '#bbb',

@@ -5,8 +5,8 @@ export interface CurrentTimeToggleProps {
   onToggle: () => void;
 }
 
-const TOGGLE_COLOR = '#1f9e9e';
-const TOGGLE_TEXT_COLOR = '#e7fbf8';
+const TOGGLE_COLOR = 'var(--accent)';
+const TOGGLE_TEXT_COLOR = 'var(--on-accent)';
 
 export function CurrentTimeToggle({ isOn, onToggle }: CurrentTimeToggleProps): ReactElement {
   return (
@@ -20,7 +20,7 @@ export function CurrentTimeToggle({ isOn, onToggle }: CurrentTimeToggleProps): R
         width: 48,
         height: 48,
         borderRadius: '50%',
-        border: '1px solid #3a3a3a',
+        border: '1px solid var(--border)',
         backgroundColor: TOGGLE_COLOR,
         color: TOGGLE_TEXT_COLOR,
         fontSize: '1.4rem',

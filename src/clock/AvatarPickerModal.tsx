@@ -12,8 +12,8 @@ export interface AvatarPickerModalProps {
   onClose: () => void;
 }
 
-const ACCENT = '#1f9e9e';
-const BORDER = '#3a3a3a';
+const ACCENT = 'var(--accent)';
+const BORDER = 'var(--border)';
 
 export function AvatarPickerModal({ selectedId, onSelect, onClose }: AvatarPickerModalProps): ReactElement {
   useEffect(() => {
@@ -42,7 +42,7 @@ export function AvatarPickerModal({ selectedId, onSelect, onClose }: AvatarPicke
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: 'rgba(0, 0, 0, 0.75)',
+        backgroundColor: 'var(--scrim-strong)',
       }}
     >
       <div
@@ -51,10 +51,10 @@ export function AvatarPickerModal({ selectedId, onSelect, onClose }: AvatarPicke
           boxSizing: 'border-box',
           padding: '24px 24px 20px',
           textAlign: 'center',
-          backgroundColor: '#1a1a1a',
+          backgroundColor: 'var(--surface)',
           border: `1px solid ${BORDER}`,
           borderRadius: 18,
-          boxShadow: '0 20px 60px rgba(0, 0, 0, 0.6)',
+          boxShadow: 'var(--shadow-lg)',
         }}
       >
         <h2 style={{ margin: '0 0 16px', fontSize: '1.4rem', color: ACCENT }}>Choose your avatar</h2>
@@ -75,10 +75,10 @@ export function AvatarPickerModal({ selectedId, onSelect, onClose }: AvatarPicke
                   alignItems: 'center',
                   gap: 8,
                   padding: 10,
-                  backgroundColor: '#111',
+                  backgroundColor: 'var(--surface-inset)',
                   border: `2px solid ${isSelected ? ACCENT : BORDER}`,
                   borderRadius: 12,
-                  color: isSelected ? ACCENT : '#ccc',
+                  color: isSelected ? ACCENT : 'var(--text-soft)',
                   fontFamily: 'inherit',
                   cursor: 'pointer',
                 }}

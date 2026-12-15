@@ -5,9 +5,9 @@ export interface LayoutToggleProps {
   onToggle: () => void;
 }
 
-const TOGGLE_COLOR = '#1f9e9e';
-const TOGGLE_TEXT_COLOR = '#e7fbf8';
-const OFF_COLOR = '#1a1a1a';
+const TOGGLE_COLOR = 'var(--accent)';
+const TOGGLE_TEXT_COLOR = 'var(--on-accent)';
+const OFF_COLOR = 'var(--surface)';
 
 export function LayoutToggle({ isLinear, onToggle }: LayoutToggleProps): ReactElement {
   return (
@@ -21,7 +21,7 @@ export function LayoutToggle({ isLinear, onToggle }: LayoutToggleProps): ReactEl
         width: 48,
         height: 48,
         borderRadius: '50%',
-        border: '1px solid #3a3a3a',
+        border: '1px solid var(--border)',
         backgroundColor: isLinear ? TOGGLE_COLOR : OFF_COLOR,
         color: TOGGLE_TEXT_COLOR,
         display: 'flex',

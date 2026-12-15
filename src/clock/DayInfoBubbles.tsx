@@ -10,14 +10,14 @@ export interface DayInfoBubblesProps {
 export const EASTERN_BUBBLE_TIMEZONE_STORAGE_KEY = 'circular-clock-mvp:eastern-bubble-timezone';
 
 const BUBBLE_STYLE = {
-  border: '1px solid #3a3a3a',
+  border: '1px solid var(--border)',
   borderRadius: 999,
   padding: '6px 14px',
   fontSize: '0.85rem',
   fontWeight: 500,
   fontFamily: 'inherit',
-  backgroundColor: '#1a1a1a',
-  color: '#fff',
+  backgroundColor: 'var(--surface)',
+  color: 'var(--text-on-surface)',
 };
 
 const BUBBLE_BUTTON_STYLE = {
@@ -71,9 +71,9 @@ export function DayInfoBubbles({ now }: DayInfoBubblesProps): ReactElement {
               gap: 2,
               padding: 6,
               borderRadius: 10,
-              border: '1px solid #3a3a3a',
-              backgroundColor: '#1a1a1a',
-              boxShadow: '0 8px 24px rgba(0, 0, 0, 0.4)',
+              border: '1px solid var(--border)',
+              backgroundColor: 'var(--surface)',
+              boxShadow: 'var(--shadow-md)',
               zIndex: 10,
             }}
           >
@@ -92,8 +92,8 @@ export function DayInfoBubbles({ now }: DayInfoBubblesProps): ReactElement {
                   fontSize: '0.85rem',
                   fontWeight: option.timeZone === timeZone ? 700 : 500,
                   fontFamily: 'inherit',
-                  backgroundColor: option.timeZone === timeZone ? '#3a3a3a' : 'transparent',
-                  color: '#fff',
+                  backgroundColor: option.timeZone === timeZone ? 'var(--border)' : 'transparent',
+                  color: 'var(--text-on-surface)',
                   whiteSpace: 'nowrap',
                 }}
               >
