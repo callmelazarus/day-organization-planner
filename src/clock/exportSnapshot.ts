@@ -23,8 +23,30 @@ export function formatWeekSnapshotFilename(date: Date): string {
   return `week-planner-${year}-${month}-${day}.png`;
 }
 
+// The live dials color themselves with CSS variables, which don't exist inside
+// a standalone SVG image. Exports always use the dark look (matching the dark
+// canvas background above), so swap each variable for its fixed dark value.
+const EXPORT_DIAL_COLORS: Record<string, string> = {
+  'var(--dial-base)': '#2e2e2e',
+  'var(--dial-hour-label)': '#aaa',
+  'var(--dial-tick)': '#888',
+  'var(--dial-tick-minor)': '#666',
+  'var(--dial-preview-text)': '#e8e8e8',
+};
+
+export function resolveDialColorsForExport(svg: SVGSVGElement): SVGSVGElement {
+  const clone = svg.cloneNode(true) as SVGSVGElement;
+  for (const element of [clone, ...Array.from(clone.querySelectorAll('*'))]) {
+    for (const attribute of ['fill', 'stroke']) {
+      const fixed = EXPORT_DIAL_COLORS[element.getAttribute(attribute) ?? ''];
+      if (fixed) element.setAttribute(attribute, fixed);
+    }
+  }
+  return clone;
+}
+
 function svgToImage(svg: SVGSVGElement): Promise<HTMLImageElement> {
-  const serialized = new XMLSerializer().serializeToString(svg);
+  const serialized = new XMLSerializer().serializeToString(resolveDialColorsForExport(svg));
   const dataUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(serialized)}`;
   return new Promise((resolve, reject) => {
     const image = new Image();

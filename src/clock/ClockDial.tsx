@@ -16,7 +16,7 @@ const PREVIEW_COLOR = '#7aa2e3';
 const DAYTIME_HOURS = [7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18];
 const NIGHTTIME_HOURS = [18, 19, 20, 21, 22, 23, 24];
 
-const DIAL_BASE_COLOR = '#2e2e2e';
+const DIAL_BASE_COLOR = 'var(--dial-base)';
 
 function pointerAngle(cx: number, cy: number, x: number, y: number): number {
   const angleRad = Math.atan2(y - cy, x - cx);
@@ -154,7 +154,7 @@ export function ClockDial({
             textAnchor="middle"
             dominantBaseline="central"
             fontSize={17}
-            fill="#aaa"
+            fill="var(--dial-hour-label)"
           >
             {hourLabel(hour)}
           </text>
@@ -177,7 +177,7 @@ export function ClockDial({
             y1={y1}
             x2={x2}
             y2={y2}
-            stroke="#888"
+            stroke="var(--dial-tick)"
             strokeWidth={1.5}
           />
         );
@@ -199,7 +199,7 @@ export function ClockDial({
             y1={y1}
             x2={x2}
             y2={y2}
-            stroke="#666"
+            stroke="var(--dial-tick-minor)"
             strokeWidth={1}
           />
         );
@@ -278,7 +278,7 @@ export function ClockDial({
               textAnchor="middle"
               fontSize={13}
               fontWeight={600}
-              fill="#e8e8e8"
+              fill="var(--dial-preview-text)"
               pointerEvents="none"
             >
               {preview.labelText}

@@ -8,6 +8,8 @@ import { LayoutToggle } from './LayoutToggle';
 import { ModeToggle } from './ModeToggle';
 import { NotesPanel } from './NotesPanel';
 import { NotesToggle } from './NotesToggle';
+import { ThemeToggle } from './ThemeToggle';
+import { useTheme } from './theme';
 import { SegmentPopup } from './SegmentPopup';
 import { TaskListModal } from './TaskListModal';
 import { TodoList } from './TodoList';
@@ -68,6 +70,7 @@ function filterNighttime(segments: Segment[]): Segment[] {
 }
 
 export function DayPlanner(): ReactElement {
+  const { theme, toggleTheme } = useTheme();
   const singleDay = useSegments();
   const week = useWeekSegments();
   const { todos, addTodo, deleteTodo, toggleStar, toggleDone, moveTodoUp, clearTodos } =
@@ -278,6 +281,7 @@ export function DayPlanner(): ReactElement {
         {mode === 'week' && (
           <LayoutToggle isLinear={isLinear} onToggle={() => setIsLinear((prev) => !prev)} />
         )}
+        <ThemeToggle theme={theme} onToggle={toggleTheme} />
       </div>
       <NotesPanel
         isOpen={isNotesOpen}

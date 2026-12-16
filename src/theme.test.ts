@@ -42,6 +42,13 @@ describe('theme tokens', () => {
     });
   });
 
+  test('the light theme overrides every token, so nothing falls back to a dark value', () => {
+    const lightBlock = themeCss.match(/:root\[data-theme='light'\]\s*\{([^}]*)\}/)?.[1] ?? '';
+    const light = new Set([...lightBlock.matchAll(/(--[\w-]+)\s*:/g)].map((m) => m[1]));
+    // Accent is intentionally close in both themes but still overridden; every dark token needs a light one.
+    expect(Object.keys(rootTokens()).filter((name) => !light.has(name))).toEqual([]);
+  });
+
   test('every var(--token) used by a component is defined in theme.css', () => {
     const defined = new Set(Object.keys(rootTokens()));
     const clockDir = join(SRC_DIR, 'clock');

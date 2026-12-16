@@ -51,8 +51,8 @@ export function TodoList({
         gap: 12,
         padding: 16,
         borderRadius: 12,
-        backgroundColor: '#3a3a3a',
-        color: '#e8e8e8',
+        backgroundColor: 'var(--todo-bg)',
+        color: 'var(--todo-text)',
       }}
     >
       <form onSubmit={handleSubmit} style={{ display: 'flex', gap: 8 }}>
@@ -65,9 +65,9 @@ export function TodoList({
             padding: '8px 12px',
             fontSize: '1rem',
             borderRadius: 8,
-            border: '1px solid #666',
-            backgroundColor: '#2b2b2b',
-            color: '#e8e8e8',
+            border: '1px solid var(--todo-input-border)',
+            backgroundColor: 'var(--todo-input-bg)',
+            color: 'var(--todo-text)',
           }}
         />
         <button type="submit" style={{ backgroundColor: '#2f6b40', color: '#dff2e4' }}>
@@ -104,7 +104,7 @@ export function TodoList({
                   gap: 8,
                   padding: '6px 10px',
                   borderRadius: 8,
-                  backgroundColor: todo.starred ? '#6b5b1f' : '#4a4a4a',
+                  backgroundColor: todo.starred ? 'var(--todo-row-star-bg)' : 'var(--todo-row-bg)',
                 }}
               >
                 <button

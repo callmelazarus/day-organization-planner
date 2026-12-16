@@ -42,7 +42,7 @@ const GRID_HEIGHT_PX = (LINEAR_END_HOUR - LINEAR_START_HOUR) * HOUR_HEIGHT_PX;
 const HOURS = Array.from({ length: LINEAR_END_HOUR - LINEAR_START_HOUR }, (_, i) => LINEAR_START_HOUR + i);
 
 const ACCENT = 'var(--accent)';
-const ACCENT_TEXT = 'var(--on-accent)';
+const ACCENT_TEXT = 'var(--grid-today-text)';
 const LINE = 'var(--grid-line)';
 const LINE_SOFT = 'var(--grid-line-soft)';
 const HEADER_BG = 'var(--grid-header-bg)';
@@ -65,7 +65,7 @@ function headerBackground(day: WeekDay, todayDay: WeekDay): string {
 
 function columnBackground(day: WeekDay, todayDay: WeekDay): string {
   if (day === todayDay) return 'rgba(31, 158, 158, 0.05)';
-  return isWeekend(day) ? 'rgba(255, 255, 255, 0.025)' : 'transparent';
+  return isWeekend(day) ? 'var(--grid-weekend-tint)' : 'transparent';
 }
 
 export function WeekLinearGrid({
@@ -151,7 +151,7 @@ export function WeekLinearGrid({
             }}
           >
             <span style={{ fontSize: '1.25rem', fontWeight: 600 }}>{weekDates[day].getDate()}</span>
-            <span style={{ color: day === todayDay ? ACCENT_TEXT : isWeekend(day) ? '#b5b8bb' : 'var(--text-muted)', fontSize: '0.85rem' }}>
+            <span style={{ color: day === todayDay ? ACCENT_TEXT : isWeekend(day) ? 'var(--grid-weekend-text)' : 'var(--text-muted)', fontSize: '0.85rem' }}>
               {WEEKDAY_LABELS[day]}
             </span>
             <button

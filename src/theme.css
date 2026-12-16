@@ -1,9 +1,16 @@
 /*
  * Design tokens. Defaults are the dark theme (the app's original look).
  * Components reference these via var(--token) instead of hardcoded colors.
- * A light theme will override these under a theme selector in a later change.
+ * The light theme overrides them under :root[data-theme='light'] (below);
+ * src/clock/theme.ts decides which theme is active and sets data-theme.
  */
 :root {
+  color-scheme: dark;
+
+  --page-bg: #242424;
+  --page-text: rgba(255, 255, 255, 0.87);
+  --icon-on-surface: #e7fbf8;
+
   --surface: #1a1a1a;
   --surface-inset: #111;
   --border: #3a3a3a;
@@ -29,4 +36,70 @@
   --grid-header-bg: #202426;
   --grid-weekend-bg: #34373a;
   --grid-today-bg: #1b3a3a;
+  --grid-today-text: #e7fbf8;
+  --grid-weekend-text: #b5b8bb;
+  --grid-weekend-tint: rgba(255, 255, 255, 0.025);
+
+  --dial-base: #2e2e2e;
+  --dial-hour-label: #aaa;
+  --dial-tick: #888;
+  --dial-tick-minor: #666;
+  --dial-preview-text: #e8e8e8;
+
+  --todo-bg: #3a3a3a;
+  --todo-text: #e8e8e8;
+  --todo-input-bg: #2b2b2b;
+  --todo-input-border: #666;
+  --todo-row-bg: #4a4a4a;
+  --todo-row-star-bg: #6b5b1f;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+
+  --page-bg: #f3f3f1;
+  --page-text: #213547;
+  --icon-on-surface: #2b3b3b;
+
+  --surface: #ffffff;
+  --surface-inset: #ececea;
+  --border: #c9c9c6;
+  --accent: #178a8a;
+  --on-accent: #ffffff;
+
+  --text-on-surface: #1a1a1a;
+  --text-soft: #444;
+  --text-muted: #666;
+  --text-dim: #777;
+
+  --modal-bg: #ffffff;
+  --modal-text: #1a1a1a;
+  --btn-neutral-bg: #e2e2e0;
+
+  --scrim: rgba(0, 0, 0, 0.35);
+  --scrim-strong: rgba(0, 0, 0, 0.55);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.15);
+  --shadow-lg: 0 20px 60px rgba(0, 0, 0, 0.25);
+
+  --grid-line: #dcdcd8;
+  --grid-line-soft: #ebebe8;
+  --grid-header-bg: #ffffff;
+  --grid-weekend-bg: #e9eaeb;
+  --grid-today-bg: #d9f0ee;
+  --grid-today-text: #0f5c5c;
+  --grid-weekend-text: #6a6e72;
+  --grid-weekend-tint: rgba(0, 0, 0, 0.03);
+
+  --dial-base: #e2e2df;
+  --dial-hour-label: #666;
+  --dial-tick: #888;
+  --dial-tick-minor: #aaa;
+  --dial-preview-text: #1a1a1a;
+
+  --todo-bg: #ffffff;
+  --todo-text: #1a1a1a;
+  --todo-input-bg: #f3f3f1;
+  --todo-input-border: #c9c9c6;
+  --todo-row-bg: #ececea;
+  --todo-row-star-bg: #fbe9a8;
 }

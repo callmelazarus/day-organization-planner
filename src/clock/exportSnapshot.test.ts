@@ -4,6 +4,7 @@ import {
   formatSnapshotFilename,
   downloadWeekSnapshot,
   formatWeekSnapshotFilename,
+  resolveDialColorsForExport,
 } from './exportSnapshot';
 
 describe('formatSnapshotFilename', () => {
@@ -196,5 +197,20 @@ describe('downloadWeekSnapshot', () => {
     expect(URL.createObjectURL).toHaveBeenCalled();
     expect(clickedAnchor?.download).toBe(formatWeekSnapshotFilename(new Date()));
     expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:fake-url');
+  });
+});
+
+describe('resolveDialColorsForExport', () => {
+  test('replaces themed dial variables with fixed dark colors on a clone', () => {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.innerHTML =
+      '<circle stroke="var(--dial-base)" fill="none"/><text fill="var(--dial-hour-label)"/><line stroke="var(--dial-tick)"/><line stroke="var(--dial-tick-minor)"/><text fill="var(--dial-preview-text)"/><path fill="#f5b942"/>';
+
+    const resolved = resolveDialColorsForExport(svg);
+
+    expect(resolved.innerHTML).not.toContain('var(');
+    expect(resolved.querySelector('circle')).toHaveAttribute('stroke', '#2e2e2e');
+    expect(resolved.querySelector('path')).toHaveAttribute('fill', '#f5b942');
+    expect(svg.innerHTML).toContain('var(--dial-base)');
   });
 });

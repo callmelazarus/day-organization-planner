@@ -7,6 +7,7 @@ export interface NotesToggleProps {
 
 const TOGGLE_COLOR = 'var(--accent)';
 const TOGGLE_TEXT_COLOR = 'var(--on-accent)';
+const OFF_TEXT_COLOR = 'var(--icon-on-surface)';
 const CLOSED_COLOR = 'var(--surface)';
 
 export function NotesToggle({ isOpen, onToggle }: NotesToggleProps): ReactElement {
@@ -24,7 +25,7 @@ export function NotesToggle({ isOpen, onToggle }: NotesToggleProps): ReactElemen
         borderRadius: '50%',
         border: '1px solid var(--border)',
         backgroundColor: isOpen ? TOGGLE_COLOR : CLOSED_COLOR,
-        color: TOGGLE_TEXT_COLOR,
+        color: isOpen ? TOGGLE_TEXT_COLOR : OFF_TEXT_COLOR,
         fontSize: '1.4rem',
         display: 'flex',
         alignItems: 'center',
