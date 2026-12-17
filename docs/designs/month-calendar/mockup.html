@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Month calendar – 3 options</title>
+<style>
+  :root {
+    --page-bg:#242424; --page-text:rgba(255,255,255,.87); --surface:#1a1a1a; --surface-inset:#111;
+    --border:#3a3a3a; --accent:#1f9e9e; --accent-fill:#1f9e9e; --on-accent:#e7fbf8;
+    --text-muted:#999; --text-dim:#666; --week-tint:rgba(31,158,158,.14); --shadow:0 12px 36px rgba(0,0,0,.5);
+    --dial:#2e2e2e;
+  }
+  :root[data-theme=light] {
+    --page-bg:#ece9e3; --page-text:#3a4750; --surface:#f7f5f0; --surface-inset:#e6e2da;
+    --border:#d3cec4; --accent:#3f8f8b; --accent-fill:#8cc5c0; --on-accent:#1f4a47;
+    --text-muted:#707b80; --text-dim:#a0a6a8; --week-tint:rgba(63,143,139,.14); --shadow:0 12px 36px rgba(60,50,30,.18);
+    --dial:#ddd9cf;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--page-bg); color:var(--page-text); font:15px/1.4 'Poppins',system-ui,sans-serif; padding:20px; }
+  h1 { font-size:1.3rem; margin:0 0 4px; }
+  .sub { color:var(--text-muted); margin:0 0 16px; font-size:.9rem; }
+  .bar { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:16px; }
+  .tab, .themebtn { border:1px solid var(--border); background:var(--surface); color:var(--text-muted); border-radius:999px; padding:7px 16px; cursor:pointer; font:inherit; font-size:.85rem; }
+  .tab[aria-selected=true] { background:var(--accent-fill); color:var(--on-accent); border-color:transparent; }
+  .themebtn { margin-left:auto; }
+  .panel { display:none; } .panel.on { display:block; }
+  .pitch { max-width:720px; margin:0 0 14px; color:var(--text-muted); font-size:.88rem; }
+  .pitch b { color:var(--page-text); }
+  .pitch ul { margin:6px 0 0; padding-left:18px; }
+
+  /* mock app frame */
+  .frame { position:relative; max-width:760px; min-height:780px; border:1px solid var(--border); border-radius:14px; padding:16px; overflow:hidden; background:var(--page-bg); }
+  .frame h2 { text-align:center; margin:4px 0 10px; font-size:1.6rem; }
+  .icons { display:flex; gap:8px; margin-bottom:10px; }
+  .ic { width:44px; height:44px; border-radius:50%; border:1px solid var(--border); background:var(--surface); display:grid; place-items:center; font-size:1.2rem; cursor:default; color:var(--page-text); }
+  button.ic { cursor:pointer; font-family:inherit; padding:0; }
+  button.ic[aria-pressed=true] { background:var(--accent-fill); }
+  .dayrow { display:flex; gap:6px; justify-content:center; flex-wrap:wrap; margin:6px 0 14px; }
+  .pill { border:1px solid var(--border); background:var(--surface); color:var(--text-muted); border-radius:999px; padding:5px 12px; font-size:.8rem; }
+  .pill.sel { background:var(--accent-fill); color:var(--on-accent); }
+  .dials { display:flex; gap:20px; justify-content:center; opacity:.9; }
+  .dial { width:190px; height:190px; max-width:40vw; max-height:40vw; border-radius:50%; border:30px solid var(--dial); }
+  .status { text-align:center; color:var(--text-muted); font-size:.82rem; margin-top:12px; min-height:1.3em; }
+
+  /* month grid */
+  .month { width:100%; }
+  .month .mh { display:flex; align-items:baseline; justify-content:space-between; margin:0 2px 6px; font-weight:600; }
+  .month .mh small { color:var(--text-muted); font-weight:400; }
+  .grid { display:grid; grid-template-columns:repeat(7,1fr); gap:2px; text-align:center; }
+  .grid .dow { color:var(--text-dim); font-size:.68rem; padding:2px 0; }
+  .grid button { border:0; background:transparent; color:var(--page-text); font:inherit; font-size:.8rem; padding:5px 0; border-radius:8px; cursor:pointer; position:relative; }
+  .grid button:hover { background:var(--surface-inset); }
+  .grid button.out { color:var(--text-dim); }
+  .grid button.inweek { background:var(--week-tint); border-radius:0; }
+  .grid button.today { outline:1.5px solid var(--accent); outline-offset:-2px; border-radius:8px; font-weight:700; }
+  .grid button.sel { background:var(--accent-fill); color:var(--on-accent); border-radius:8px; font-weight:700; }
+  .grid button.has::after { content:''; position:absolute; bottom:2px; left:50%; width:4px; height:4px; margin-left:-2px; border-radius:50%; background:var(--accent); }
+  .grid button.sel.has::after { background:var(--on-accent); }
+  .mini .grid button { font-size:.7rem; padding:3px 0; }
+
+  /* A: drawer */
+  .drawer { position:absolute; top:0; left:0; bottom:0; width:270px; background:var(--surface); border-right:1px solid var(--border); box-shadow:var(--shadow); padding:14px; transform:translateX(-102%); transition:transform .22s ease; overflow:auto; z-index:3; display:flex; flex-direction:column; gap:16px; }
+  .drawer.open { transform:none; }
+  .drawer h3 { margin:0; font-size:.95rem; color:var(--accent); display:flex; justify-content:space-between; }
+  .drawer .x { background:none; border:0; color:var(--text-muted); cursor:pointer; font-size:1rem; }
+
+  .drawer.right { left:auto; right:0; border-right:0; border-left:1px solid var(--border); transform:translateX(102%); }
+  .drawer.right.open { transform:none; }
+.nav.wide { width:100%; height:26px; flex:none; }
+  .drawer.right .month { flex:none; }
+  .peek { position:absolute; right:0; top:46%; z-index:2; width:26px; height:92px; border:1px solid var(--border); border-right:0; border-radius:10px 0 0 10px; background:var(--surface); color:var(--page-text); opacity:.55; cursor:pointer; display:grid; place-items:center; padding:0; font-size:1rem; transition:opacity .15s; }
+  .peek:hover { opacity:1; }
+
+  /* B: strip */
+  .strip { border:1px solid var(--border); border-radius:12px; background:var(--surface); padding:10px 12px; margin-bottom:14px; }
+  .strip .top { display:flex; align-items:center; gap:8px; margin-bottom:8px; }
+  .strip .top .t { flex:1; font-weight:600; }
+  .nav { border:1px solid var(--border); background:var(--surface-inset); color:var(--page-text); border-radius:8px; width:30px; height:28px; cursor:pointer; font:inherit; }
+  .strip .three { display:grid; grid-template-columns:1fr 1.35fr 1fr; gap:14px; align-items:start; }
+  .strip .three > div:not(.cur) { opacity:.7; }
+  .strip.collapsed .three { display:none; }
+
+  /* C: popover */
+  .pop { position:absolute; top:70px; left:16px; width:300px; background:var(--surface); border:1px solid var(--border); border-radius:14px; box-shadow:var(--shadow); padding:12px; z-index:3; display:none; }
+  .pop.open { display:block; }
+  .pop .chips { display:flex; gap:6px; align-items:center; margin-bottom:10px; }
+  .chip { border:1px solid var(--border); background:var(--surface-inset); color:var(--text-muted); border-radius:999px; padding:4px 10px; font:inherit; font-size:.78rem; cursor:pointer; }
+  .pop .chips .mid { flex:1; text-align:center; font-weight:700; font-size:1rem; color:var(--page-text); }
+  .pop .foot { display:flex; justify-content:space-between; margin-top:8px; }
+  .link { background:none; border:0; color:var(--accent); cursor:pointer; font:inherit; font-size:.8rem; padding:2px; }
+  .note { max-width:760px; margin-top:14px; padding:10px 12px; border-left:3px solid var(--accent); background:var(--surface); color:var(--text-muted); font-size:.82rem; border-radius:0 8px 8px 0; }
+</style>
+</head>
+<body>
+<h1>Month calendar — three ways to fit it in</h1>
+<p class="sub">Interactive mockups. Click dates, arrows and the 📅 button. Light/dark button on the right.</p>
+
+<div class="bar" role="tablist">
+  <button class="tab" role="tab" aria-selected="true" data-tab="a">A · Side drawer</button>
+  <button class="tab" role="tab" aria-selected="false" data-tab="b">B · Month strip</button>
+  <button class="tab" role="tab" aria-selected="false" data-tab="c">C · Popover</button>
+  <button class="tab" role="tab" aria-selected="false" data-tab="d">D · Right drawer</button>
+  <button class="themebtn" id="theme">☀️ / 🌙 Toggle theme</button>
+</div>
+
+<section class="panel on" id="a">
+  <div class="pitch"><b>Drawer.</b> A 📅 button next to the notes button slides out a panel from the left (mirror of the notes panel) with <b>previous, current and next month stacked</b>.
+    <ul><li>Always shows all three months at once, nothing to click through</li><li>Costs zero space on the main page when closed</li><li>Click outside or press 📅 to close; same pattern as Notes</li></ul></div>
+  <div class="frame" id="frameA"></div>
+</section>
+
+<section class="panel" id="b">
+  <div class="pitch"><b>Month strip.</b> A collapsible band under the buttons showing <b>previous · current · next</b> side by side, with ‹ › to slide the window.
+    <ul><li>Always visible: you glance at it without opening anything</li><li>Pushes the dials down about 170px while expanded (collapse with ▴)</li><li>Best on desktop; on a phone it would stack or show only the current month</li></ul></div>
+  <div class="frame" id="frameB"></div>
+</section>
+
+<section class="panel" id="c">
+  <div class="pitch"><b>Popover.</b> A 📅 button opens a small card with <b>one month</b> and ‹ › arrows. Faded chips on either side name the previous and next month; click one to jump.
+    <ul><li>Smallest footprint, most familiar calendar-picker feel</li><li>Only one month visible at a time</li><li>"Today" link snaps back to the current month</li></ul></div>
+  <div class="frame" id="frameC"></div>
+</section>
+
+<section class="panel" id="d">
+  <div class="pitch"><b>Right drawer.</b> Same idea as A, but it slides in from the <b>right edge</b>, with a faded peek tab you can click when it's closed (like the notes tab, mirrored). Previous, current and next month stacked.
+    <ul><li>Current month is in the middle; ▲ / ▼ at the top and bottom slide the three-month window one month at a time</li><li>Keeps the left side for notes, so both panels can be open at once</li><li>The 📅 button in the toolbar also toggles it</li><li>Click outside the panel to close it</li></ul></div>
+  <div class="frame" id="frameD"></div>
+</section>
+
+<div class="note">Planning note: weeks in this app are <b>recurring weekday templates</b>, not tied to dates. So in every option, clicking a date highlights its week and switches the day row to that weekday. It does not create a plan for that specific date. (A true per-date plan would be a bigger change to storage.) The small dot under a date shows where a day has planned tasks; here it is faked.</div>
+
+<script>
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const DOWS=['S','M','T','W','T','F','S'];
+const DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const today=new Date(); today.setHours(0,0,0,0);
+const state={sel:new Date(today), offA:0, offB:0, offC:0, drawer:false, drawerD:false, offD:0, strip:true, pop:false};
+const same=(a,b)=>a.getFullYear()==b.getFullYear()&&a.getMonth()==b.getMonth()&&a.getDate()==b.getDate();
+const ord=n=>{const t=n%100;if(t>=11&&t<=13)return n+'th';return n+({1:'st',2:'nd',3:'rd'}[n%10]||'th')};
+const weekStart=d=>{const s=new Date(d);s.setDate(d.getDate()-d.getDay());return s};
+const inSelWeek=d=>{const s=weekStart(state.sel),e=new Date(s);e.setDate(s.getDate()+6);return d>=s&&d<=e};
+const hasTasks=d=>[1,3,4].includes(d.getDay())||d.getDate()%9==0; // fake data
+
+function monthHTML(offset,{mini=false,showYear=true}={}){
+  const base=new Date(today.getFullYear(),today.getMonth()+offset,1);
+  const y=base.getFullYear(),m=base.getMonth();
+  const first=new Date(y,m,1).getDay(), count=new Date(y,m+1,0).getDate();
+  let h=`<div class="month ${mini?'mini':''}"><div class="mh"><span>${MONTHS[m]}</span><small>${showYear?y:''}</small></div><div class="grid">`;
+  DOWS.forEach(d=>h+=`<div class="dow">${d}</div>`);
+  for(let i=0;i<first;i++){const d=new Date(y,m,1-first+i);h+=cell(d,true)}
+  for(let i=1;i<=count;i++)h+=cell(new Date(y,m,i),false);
+  const tail=(7-((first+count)%7))%7;
+  for(let i=1;i<=tail;i++)h+=cell(new Date(y,m+1,i),true);
+  return h+'</div></div>';
+}
+function cell(d,out){
+  const c=[out?'out':'',same(d,today)?'today':'',same(d,state.sel)?'sel':'',inSelWeek(d)&&!same(d,state.sel)?'inweek':'',hasTasks(d)?'has':''].join(' ');
+  return `<button class="${c}" data-date="${d.getTime()}">${d.getDate()}</button>`;
+}
+function frameShell(extra,{icons}){
+  const s=state.sel;
+  return `<h2>Day Planner</h2>
+  <div class="icons"><div class="ic">Week</div><div class="ic">🕐</div><div class="ic">📝</div>${icons}</div>
+  ${extra.top||''}
+  <div class="dayrow">${DAYS.map((n,i)=>{const d=new Date(weekStart(state.sel));d.setDate(d.getDate()+i);const t=same(d,today);
+     return `<div class="pill ${i==s.getDay()?'sel':''}">${t?'• ':''}${n} ${ord(d.getDate())}${t?' •':''}</div>`}).join('')}</div>
+  <div class="dials"><div class="dial"></div><div class="dial"></div></div>
+  <div class="status">Selected ${DAYS[s.getDay()]} ${ord(s.getDate())} ${MONTHS[s.getMonth()]} → showing ${['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][s.getDay()]}'s plan</div>
+  ${extra.bottom||''}`;
+}
+function render(){
+  document.getElementById('frameA').innerHTML=frameShell({bottom:`<div class="drawer ${state.drawer?'open':''}"><h3>Calendar <button class="x" data-act="drawer">✕</button></h3>${monthHTML(-1)}${monthHTML(0)}${monthHTML(1)}</div>`},
+    {icons:`<button class="ic" data-act="drawer" aria-pressed="${state.drawer}">📅</button>`});
+  document.getElementById('frameB').innerHTML=frameShell({top:`<div class="strip ${state.strip?'':'collapsed'}"><div class="top"><button class="nav" data-act="bprev">‹</button><span class="t">${MONTHS[new Date(today.getFullYear(),today.getMonth()+state.offB,1).getMonth()]} ${new Date(today.getFullYear(),today.getMonth()+state.offB,1).getFullYear()}</span><button class="nav" data-act="bnext">›</button><button class="nav" data-act="bnow" title="Today">●</button><button class="nav" data-act="strip">${state.strip?'▴':'▾'}</button></div>
+    <div class="three"><div>${monthHTML(state.offB-1,{mini:true,showYear:false})}</div><div class="cur">${monthHTML(state.offB,{showYear:false})}</div><div>${monthHTML(state.offB+1,{mini:true,showYear:false})}</div></div></div>`},{icons:''});
+  document.getElementById('frameD').innerHTML=frameShell({bottom:`${state.drawerD?'':'<button class="peek" data-act="drawerD" aria-label="Open calendar">📅</button>'}<div class="drawer right ${state.drawerD?'open':''}"><h3>Calendar <button class="x" data-act="drawerD">✕</button></h3>
+      <button class="nav wide" data-act="dprev" aria-label="Earlier months">▲</button>${monthHTML(state.offD-1)}${monthHTML(state.offD)}${monthHTML(state.offD+1)}<button class="nav wide" data-act="dnext" aria-label="Later months">▼</button>
+      <button class="link" data-act="dnow" style="visibility:${state.offD?'visible':'hidden'}">Back to this month</button></div>`},
+    {icons:`<button class="ic" data-act="drawerD" aria-pressed="${state.drawerD}">📅</button>`});
+  const c=new Date(today.getFullYear(),today.getMonth()+state.offC,1);
+  const nm=o=>MONTHS[new Date(c.getFullYear(),c.getMonth()+o,1).getMonth()].slice(0,3);
+  document.getElementById('frameC').innerHTML=frameShell({bottom:`<div class="pop ${state.pop?'open':''}"><div class="chips"><button class="chip" data-act="cprev">‹ ${nm(-1)}</button><span class="mid">${MONTHS[c.getMonth()]} ${c.getFullYear()}</span><button class="chip" data-act="cnext">${nm(1)} ›</button></div>${monthHTML(state.offC,{showYear:false}).replace(/<div class="mh">.*?<\/div>/,'')}<div class="foot"><button class="link" data-act="cnow">Today</button><button class="link" data-act="pop">Close</button></div></div>`},
+    {icons:`<button class="ic" data-act="pop" aria-pressed="${state.pop}">📅</button>`});
+}
+document.addEventListener('click',e=>{
+  if(state.drawerD&&!e.target.closest('#frameD .drawer')&&!e.target.closest('[data-act=drawerD]')){state.drawerD=false;render();}
+  const t=e.target.closest('[data-date],[data-act],[data-tab],#theme'); if(!t)return;
+  if(t.id==='theme'){const r=document.documentElement;r.dataset.theme=r.dataset.theme==='light'?'dark':'light';return}
+  if(t.dataset.tab){document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b===t));document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.id===t.dataset.tab));return}
+  if(t.dataset.date){state.sel=new Date(+t.dataset.date)}
+  const a=t.dataset.act;
+  if(a==='drawer')state.drawer=!state.drawer;
+  if(a==='drawerD')state.drawerD=!state.drawerD;
+  if(a==='dprev')state.offD--; if(a==='dnext')state.offD++; if(a==='dnow')state.offD=0;
+  if(a==='strip')state.strip=!state.strip;
+  if(a==='bprev')state.offB--; if(a==='bnext')state.offB++; if(a==='bnow')state.offB=0;
+  if(a==='pop')state.pop=!state.pop;
+  if(a==='cprev')state.offC--; if(a==='cnext')state.offC++; if(a==='cnow')state.offC=0;
+  render();
+});
+document.documentElement.dataset.theme=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';
+render();
+</script>
+</body>
+</html>

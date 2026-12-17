@@ -7,6 +7,8 @@ import { DayInfoBubbles } from './DayInfoBubbles';
 import { LayoutToggle } from './LayoutToggle';
 import { ModeToggle } from './ModeToggle';
 import { NotesPanel } from './NotesPanel';
+import { MonthCalendarPanel } from './MonthCalendarPanel';
+import { MonthCalendarToggle } from './MonthCalendarToggle';
 import { NotesToggle } from './NotesToggle';
 import { ThemeToggle } from './ThemeToggle';
 import { useTheme } from './theme';
@@ -87,6 +89,7 @@ export function DayPlanner(): ReactElement {
   const [isClearConfirmOpen, setIsClearConfirmOpen] = useState(false);
   const [isCurrentTimeOn, setIsCurrentTimeOn] = useState(true);
   const [isNotesOpen, setIsNotesOpen] = useState(false);
+  const [isCalendarOpen, setIsCalendarOpen] = useState(false);
   const dialsRowRef = useRef<HTMLDivElement>(null);
   const weekExportRefs = useRef<Record<WeekDay, HTMLDivElement | null>>({
     sunday: null,
@@ -103,6 +106,9 @@ export function DayPlanner(): ReactElement {
   const { isFaded, run } = useCrossfadeTransition();
 
   const isLinearWeek = mode === 'week' && isLinear;
+  const isCircularWeek = mode === 'week' && !isLinear;
+  // The calendar is view-only: it highlights today, or the selected weekday's date in circular Week mode.
+  const highlightedDate = isCircularWeek ? getWeekDates(now)[selectedDay] : now;
 
   const activeSegments = mode === 'single' ? singleDay.segments : week.byDay[selectedDay];
   const daytimeSegments = filterDaytime(activeSegments);
@@ -281,8 +287,16 @@ export function DayPlanner(): ReactElement {
         {mode === 'week' && (
           <LayoutToggle isLinear={isLinear} onToggle={() => setIsLinear((prev) => !prev)} />
         )}
+        <MonthCalendarToggle isOpen={isCalendarOpen} onToggle={() => setIsCalendarOpen((prev) => !prev)} />
         <ThemeToggle theme={theme} onToggle={toggleTheme} />
       </div>
+      <MonthCalendarPanel
+        isOpen={isCalendarOpen}
+        today={now}
+        selectedDate={highlightedDate}
+        onOpen={() => setIsCalendarOpen(true)}
+        onClose={() => setIsCalendarOpen(false)}
+      />
       <NotesPanel
         isOpen={isNotesOpen}
         notes={notes}

@@ -42,6 +42,7 @@
   --grid-today-text: #e7fbf8;
   --grid-weekend-text: #b5b8bb;
   --grid-weekend-tint: rgba(255, 255, 255, 0.025);
+  --calendar-week-tint: rgba(31, 158, 158, 0.18);
 
   --dial-base: #2e2e2e;
   --dial-hour-label: #aaa;
@@ -108,6 +109,7 @@
   --grid-today-text: #25625f;
   --grid-weekend-text: #7a8084;
   --grid-weekend-tint: rgba(60, 50, 30, 0.035);
+  --calendar-week-tint: rgba(63, 143, 139, 0.16);
 
   --dial-base: #ddd9cf;
   --dial-hour-label: #6f7a7f;

@@ -833,4 +833,82 @@ describe('DayPlanner', () => {
       expect(screen.queryByText(/move between days/)).not.toBeInTheDocument();
     });
   });
+
+  describe('month calendar', () => {
+    function setup(): void {
+      vi.useFakeTimers();
+      vi.setSystemTime(new Date(2026, 0, 5, 10, 0)); // Mon Jan 5 2026
+    }
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    function openCalendar(): void {
+      fireEvent.click(screen.getByRole('button', { name: 'Toggle calendar panel' }));
+    }
+
+    function highlightedCalendarDate(): string | null {
+      const january = screen.getByRole('region', { name: 'January 2026' });
+      return january.querySelector('time[data-selected="true"][data-in-month="true"]')?.getAttribute('datetime') ?? null;
+    }
+
+    test('the calendar button opens a drawer showing last, this and next month', () => {
+      setup();
+      render(<DayPlanner />);
+      openCalendar();
+
+      const labels = screen.getAllByRole('region').map((region) => region.getAttribute('aria-label'));
+      expect(labels).toEqual(['December 2025', 'January 2026', 'February 2026']);
+      expect(highlightedCalendarDate()).toBe('2026-01-05');
+    });
+
+    test('the dates cannot be clicked', () => {
+      setup();
+      render(<DayPlanner />);
+      openCalendar();
+
+      const january = screen.getByRole('region', { name: 'January 2026' });
+      expect(within(january).queryAllByRole('button')).toHaveLength(0);
+      fireEvent.click(january.querySelector('time[datetime="2026-01-08"]')!);
+      expect(screen.getByRole('button', { name: /^(• )?Mon/ })).toHaveAttribute('aria-pressed', 'true');
+    });
+
+    test('choosing a weekday button moves the calendar highlight to that day', () => {
+      setup();
+      render(<DayPlanner />);
+      openCalendar();
+
+      fireEvent.click(screen.getByRole('button', { name: /^(• )?Wed/ }));
+      act(() => {
+        vi.advanceTimersByTime(200);
+      });
+
+      expect(highlightedCalendarDate()).toBe('2026-01-07');
+    });
+
+    test('in the linear layout and Day mode the highlight stays on today', () => {
+      setup();
+      render(<DayPlanner />);
+      fireEvent.click(screen.getByRole('button', { name: 'Toggle linear week layout' }));
+      openCalendar();
+      expect(highlightedCalendarDate()).toBe('2026-01-05');
+    });
+
+    test('opening and scrolling the calendar never changes stored plans (Lock 3)', () => {
+      setup();
+      localStorage.setItem(
+        'circular-clock-mvp:week:monday',
+        JSON.stringify([{ id: 'm1', startHour: 8, endHour: 9, label: 'Task', fill: '', textColor: '' }])
+      );
+      render(<DayPlanner />);
+      const snapshot = JSON.stringify({ ...localStorage });
+
+      openCalendar();
+      fireEvent.click(screen.getByRole('button', { name: 'Later months' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Back to this month' }));
+
+      expect(JSON.stringify({ ...localStorage })).toBe(snapshot);
+    });
+  });
 });
