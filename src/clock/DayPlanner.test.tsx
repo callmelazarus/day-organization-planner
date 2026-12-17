@@ -298,7 +298,7 @@ describe('DayPlanner', () => {
     render(<DayPlanner />);
 
     expect(screen.getByRole('switch')).toHaveAttribute('aria-checked', 'true');
-    expect(screen.getByText('Sun')).toBeInTheDocument();
+    expect(screen.getByText(/^(• )?Sun \d+(st|nd|rd|th)( •)?$/)).toBeInTheDocument();
   });
 
   test('Day mode shows the Pacific time, date, and Eastern time bubbles in the weekday-selector slot', () => {
@@ -321,7 +321,7 @@ describe('DayPlanner', () => {
 
     render(<DayPlanner />);
     expect(screen.queryByText(/January 5, 2026/)).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /^Mon/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^(• )?Mon/ })).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('switch'));
     act(() => {
@@ -329,7 +329,7 @@ describe('DayPlanner', () => {
     });
 
     expect(screen.getByText(/Monday January 5, 2026/)).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /^Mon/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^(• )?Mon/ })).not.toBeInTheDocument();
 
     vi.useRealTimers();
   });
@@ -410,7 +410,7 @@ describe('DayPlanner', () => {
     render(<DayPlanner />);
 
     expect(screen.getByRole('switch')).toHaveAttribute('aria-checked', 'true');
-    expect(screen.getByRole('button', { name: /^Mon/ })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: /^(• )?Mon/ })).toHaveAttribute('aria-pressed', 'true');
 
     vi.useRealTimers();
   });
@@ -429,7 +429,7 @@ describe('DayPlanner', () => {
 
     expect(screen.getByRole('button', { name: 'Standup' })).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: /^Tue/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^(• )?Tue/ }));
     act(() => {
       vi.advanceTimersByTime(200);
     });
@@ -469,7 +469,7 @@ describe('DayPlanner', () => {
 
     expect(screen.queryByRole('button', { name: 'MondayTask' })).not.toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: /^Tue/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^(• )?Tue/ }));
     act(() => {
       vi.advanceTimersByTime(200);
     });
@@ -521,7 +521,7 @@ describe('DayPlanner', () => {
     });
 
     expect(screen.getByRole('switch')).toHaveAttribute('aria-checked', 'false');
-    expect(screen.queryByRole('button', { name: /^Mon/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^(• )?Mon/ })).not.toBeInTheDocument();
 
     vi.useRealTimers();
   });
@@ -557,13 +557,13 @@ describe('DayPlanner', () => {
 
     // Switch away to Tuesday and back to Monday — the edit should persist
     // under Monday's own key, not be lost or misrouted.
-    fireEvent.click(screen.getByRole('button', { name: /^Tue/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^(• )?Tue/ }));
     act(() => {
       vi.advanceTimersByTime(200);
     });
     expect(screen.queryByRole('button', { name: 'Gym Updated' })).not.toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: /^Mon/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^(• )?Mon/ }));
     act(() => {
       vi.advanceTimersByTime(200);
     });
@@ -648,7 +648,7 @@ describe('DayPlanner', () => {
 
       expect(screen.getByTestId('week-linear-grid')).toBeInTheDocument();
       expect(screen.queryByTestId('dials-row')).not.toBeInTheDocument();
-      expect(screen.queryByRole('button', { name: /^Mon/ })).not.toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: /^(• )?Mon/ })).not.toBeInTheDocument();
       expect(screen.queryByRole('button', { name: 'Download image' })).not.toBeInTheDocument();
       expect(screen.queryByRole('button', { name: 'Clear' })).not.toBeInTheDocument();
       expect(screen.getByRole('button', { name: 'View all tasks' })).toBeInTheDocument();
@@ -770,7 +770,7 @@ describe('DayPlanner', () => {
       toggleLayout();
 
       // Selected day is still today (Monday), not Tuesday.
-      expect(screen.getByRole('button', { name: /^Mon/ })).toHaveAttribute('aria-pressed', 'true');
+      expect(screen.getByRole('button', { name: /^(• )?Mon/ })).toHaveAttribute('aria-pressed', 'true');
     });
 
     test('Cmd+Shift+F switches the week view between the linear layout and the dials', () => {

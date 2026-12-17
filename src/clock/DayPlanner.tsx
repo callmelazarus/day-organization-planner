@@ -296,6 +296,7 @@ export function DayPlanner(): ReactElement {
           <WeekDaySelector
             selectedDay={selectedDay}
             todayDay={getTodayWeekday()}
+            weekDates={getWeekDates(now)}
             onSelect={handleSelectDay}
           />
         ) : (

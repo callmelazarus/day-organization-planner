@@ -1,16 +1,26 @@
 import type { ReactElement } from 'react';
-import { WEEKDAYS, WEEKDAY_LABELS } from './weekDays';
+import { WEEKDAYS, WEEKDAY_LABELS, getWeekDates } from './weekDays';
 import type { WeekDay } from './weekDays';
 
 export interface WeekDaySelectorProps {
   selectedDay: WeekDay;
   todayDay: WeekDay;
+  /** Calendar date of each weekday in the current week, shown on every button. Defaults to this week. */
+  weekDates?: Record<WeekDay, Date>;
   onSelect: (day: WeekDay) => void;
+}
+
+function ordinal(dayOfMonth: number): string {
+  const lastTwo = dayOfMonth % 100;
+  if (lastTwo >= 11 && lastTwo <= 13) return `${dayOfMonth}th`;
+  const suffix = { 1: 'st', 2: 'nd', 3: 'rd' }[dayOfMonth % 10] ?? 'th';
+  return `${dayOfMonth}${suffix}`;
 }
 
 export function WeekDaySelector({
   selectedDay,
   todayDay,
+  weekDates = getWeekDates(),
   onSelect,
 }: WeekDaySelectorProps): ReactElement {
   return (
@@ -35,8 +45,9 @@ export function WeekDaySelector({
               color: isSelected ? 'var(--on-accent)' : 'var(--text-muted)',
             }}
           >
-            {WEEKDAY_LABELS[day]}
-            {day === todayDay ? <span aria-hidden="true"> •</span> : null}
+            {day === todayDay ? '• ' : null}
+            {WEEKDAY_LABELS[day]} {ordinal(weekDates[day].getDate())}
+            {day === todayDay ? ' •' : null}
           </button>
         );
       })}
