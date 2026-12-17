@@ -26,6 +26,8 @@
   --modal-bg: #d9d9d9;
   --modal-text: #1a1a1a;
   --btn-neutral-bg: #9e9e9e;
+  --btn-confirm-bg: #1a1a1a;
+  --btn-confirm-text: #fff;
 
   --scrim: rgba(0, 0, 0, 0.5);
   --scrim-strong: rgba(0, 0, 0, 0.75);
@@ -90,6 +92,8 @@
   --modal-bg: #f7f5f0;
   --modal-text: #2f3a40;
   --btn-neutral-bg: #dcd8cf;
+  --btn-confirm-bg: #3f5258;
+  --btn-confirm-text: #fbfaf7;
 
   --scrim: rgba(40, 35, 25, 0.3);
   --scrim-strong: rgba(40, 35, 25, 0.5);

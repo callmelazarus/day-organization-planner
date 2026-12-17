@@ -75,7 +75,11 @@ export function ConfirmModal({
           >
             {cancelLabel}
           </button>
-          <button type="button" onClick={onConfirm}>
+          <button
+            type="button"
+            onClick={onConfirm}
+            style={{ backgroundColor: 'var(--btn-confirm-bg)', color: 'var(--btn-confirm-text)' }}
+          >
             {confirmLabel}
           </button>
         </div>
