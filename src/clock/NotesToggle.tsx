@@ -5,7 +5,7 @@ export interface NotesToggleProps {
   onToggle: () => void;
 }
 
-const TOGGLE_COLOR = 'var(--accent)';
+const TOGGLE_COLOR = 'var(--accent-fill)';
 const TOGGLE_TEXT_COLOR = 'var(--on-accent)';
 const OFF_TEXT_COLOR = 'var(--icon-on-surface)';
 const CLOSED_COLOR = 'var(--surface)';

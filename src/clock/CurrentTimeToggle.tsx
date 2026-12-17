@@ -5,7 +5,7 @@ export interface CurrentTimeToggleProps {
   onToggle: () => void;
 }
 
-const TOGGLE_COLOR = 'var(--accent)';
+const TOGGLE_COLOR = 'var(--accent-fill)';
 const TOGGLE_TEXT_COLOR = 'var(--on-accent)';
 
 export function CurrentTimeToggle({ isOn, onToggle }: CurrentTimeToggleProps): ReactElement {

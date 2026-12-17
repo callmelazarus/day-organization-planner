@@ -31,7 +31,7 @@ export function WeekDaySelector({
               fontWeight: 500,
               fontFamily: 'inherit',
               cursor: 'pointer',
-              backgroundColor: isSelected ? 'var(--accent)' : 'var(--surface)',
+              backgroundColor: isSelected ? 'var(--accent-fill)' : 'var(--surface)',
               color: isSelected ? 'var(--on-accent)' : 'var(--text-muted)',
             }}
           >

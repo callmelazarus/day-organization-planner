@@ -70,7 +70,7 @@ export function TodoList({
             color: 'var(--todo-text)',
           }}
         />
-        <button type="submit" style={{ backgroundColor: '#2f6b40', color: '#dff2e4' }}>
+        <button type="submit" style={{ backgroundColor: 'var(--btn-add-bg)', color: 'var(--btn-add-text)' }}>
           Add
         </button>
         <button
@@ -79,8 +79,8 @@ export function TodoList({
           disabled={todos.length === 0}
           aria-label="Clear all tasks"
           style={{
-            backgroundColor: '#8a3a3a',
-            color: '#f5d9d9',
+            backgroundColor: 'var(--btn-danger-bg)',
+            color: 'var(--btn-danger-text)',
             opacity: todos.length === 0 ? 0.4 : 1,
             cursor: todos.length === 0 ? 'not-allowed' : 'pointer',
           }}
@@ -127,7 +127,7 @@ export function TodoList({
                   <button
                     type="button"
                     onClick={() => onToggleDone(todo.id)}
-                    style={{ backgroundColor: '#2f5fa8', color: '#dbe6f7' }}
+                    style={{ backgroundColor: 'var(--btn-done-bg)', color: 'var(--btn-done-text)' }}
                   >
                     Done
                   </button>
@@ -139,8 +139,8 @@ export function TodoList({
                     disabled={!canMoveUp}
                     aria-label="Move up"
                     style={{
-                      backgroundColor: '#4a6a8a',
-                      color: '#dbe9f5',
+                      backgroundColor: 'var(--btn-move-bg)',
+                      color: 'var(--btn-move-text)',
                       opacity: canMoveUp ? 1 : 0.4,
                       cursor: canMoveUp ? 'pointer' : 'not-allowed',
                     }}
@@ -151,7 +151,7 @@ export function TodoList({
                 <button
                   type="button"
                   onClick={() => onDelete(todo.id)}
-                  style={{ backgroundColor: '#8a3a3a', color: '#f5d9d9' }}
+                  style={{ backgroundColor: 'var(--btn-danger-bg)', color: 'var(--btn-danger-text)' }}
                 >
                   Delete
                 </button>

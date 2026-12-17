@@ -6,7 +6,7 @@ export interface ModeToggleProps {
   onToggle: () => void;
 }
 
-const ACTIVE_BG = 'var(--accent)';
+const ACTIVE_BG = 'var(--accent-fill)';
 const ACTIVE_TEXT = 'var(--on-accent)';
 const INACTIVE_TEXT = 'var(--text-muted)';
 

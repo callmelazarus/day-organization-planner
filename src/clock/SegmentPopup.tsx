@@ -73,7 +73,7 @@ export function SegmentPopup({
         }}
       />
       <div style={{ display: 'flex', gap: 8 }}>
-        <button type="submit" style={{ backgroundColor: '#4caf6a', color: '#0d1f13' }}>
+        <button type="submit" style={{ backgroundColor: 'var(--popup-save-bg)', color: 'var(--popup-save-text)' }}>
           Save
         </button>
         <button
@@ -87,7 +87,7 @@ export function SegmentPopup({
           <button
             type="button"
             onClick={onDelete}
-            style={{ backgroundColor: '#e08585', color: '#3a0d0d' }}
+            style={{ backgroundColor: 'var(--popup-delete-bg)', color: 'var(--popup-delete-text)' }}
           >
             Delete
           </button>
